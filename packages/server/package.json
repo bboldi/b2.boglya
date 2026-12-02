@@ -1,0 +1,41 @@
+{
+  "name": "@boglya/server",
+  "version": "1.0.0-research.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "boglya": "src/cli.ts"
+  },
+  "scripts": {
+    "test": "LOG_LEVEL=silent NODE_OPTIONS=--no-warnings=ExperimentalWarning vitest run --test-timeout=20000",
+    "test:conformance": "LOG_LEVEL=silent vitest run --maxWorkers=1 test/acceptance/conformance.test.ts; status=$?; printf 'Conformance report at %s/test-results/conformance-report.md\\n' \"$PWD\"; exit \"$status\"",
+    "typecheck": "tsc --noEmit",
+    "bench": "node bench/storage.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.17",
+    "@better-auth/core": "1.7.17",
+    "@better-auth/mcp": "1.7.17",
+    "@better-auth/oauth-provider": "1.7.17",
+    "@better-auth/passkey": "1.7.17",
+    "@boglya/app-spec": "workspace:*",
+    "@date-fns/tz": "1.5.0",
+    "@hono/node-server": "2.1.6",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@resvg/resvg-wasm": "2.6.2",
+    "better-auth": "1.7.17",
+    "better-call": "1.4.5",
+    "hono": "4.13.16",
+    "pino": "10.4.0",
+    "web-push": "3.6.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "22.19.1",
+    "@types/web-push": "3.6.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

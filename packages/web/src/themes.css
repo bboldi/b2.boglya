@@ -1,0 +1,147 @@
+/* Personal themes: the person picks one in Account (appearance.ts sets html[data-palette]); it colours the whole interface.
+   Each token is light-dark(light, dark) and resolves against the document colour scheme, so the appearance choice and an App's preferred mode still apply.
+   Pine is the default (:root without data-palette). A [data-palette] element inside the page shows that theme (the swatches in Account).
+   themes.test.ts reads this file and checks WCAG AA for every theme and scheme. Values: the owner-approved theme set (sRGB, tuned to AA). */
+:root, [data-palette="pine"] {
+  --surface: light-dark(#f3f7f4, #0c0f0d);
+  --surface-bright: light-dark(#fdfefd, #191e1b);
+  --surface-container: light-dark(#e8edea, #141916);
+  --surface-container-high: light-dark(#dfe5e1, #1c221f);
+  --surface-container-highest: light-dark(#d6dcd9, #262c28);
+  --on-surface: light-dark(#101512, #e6e9e7);
+  --on-surface-variant: light-dark(#4a524d, #b4b9b6);
+  --outline: light-dark(#6e7772, #7f8581);
+  --outline-variant: light-dark(#c7ceca, #323734);
+  --primary: light-dark(#125139, #9fd2b8);
+  --on-primary: light-dark(#ffffff, #011e12);
+  --primary-container: light-dark(#c6e7d5, #214c39);
+  --on-primary-container: light-dark(#012c1b, #d5efe1);
+  --secondary-container: light-dark(#d8e9e0, #22322a);
+  --on-secondary-container: light-dark(#162f23, #d8e5de);
+  --error: light-dark(#b3241f, #f98f82);
+  --on-error: light-dark(#ffffff, #310d0a);
+  --error-container: light-dark(#fee2de, #521d18);
+  --on-error-container: light-dark(#68120f, #ffd6d0);
+}
+[data-palette="chalk"] {
+  --surface: light-dark(#f7f5f3, #100e0c);
+  --surface-bright: light-dark(#fefefd, #1f1d19);
+  --surface-container: light-dark(#edebe8, #191714);
+  --surface-container-high: light-dark(#e5e3df, #22201c);
+  --surface-container-highest: light-dark(#dddad6, #2c2a26);
+  --on-surface: light-dark(#151310, #e9e8e6);
+  --on-surface-variant: light-dark(#534f4a, #b9b7b4);
+  --outline: light-dark(#78746e, #85837f);
+  --outline-variant: light-dark(#cfccc7, #373532);
+  --primary: light-dark(#312d27, #e3e1dd);
+  --on-primary: light-dark(#ffffff, #1c1a17);
+  --primary-container: light-dark(#dfdcd7, #3f3d3a);
+  --on-primary-container: light-dark(#1d1a15, #edebe7);
+  --secondary-container: light-dark(#e5e2de, #2d2b29);
+  --on-secondary-container: light-dark(#262420, #e3e1de);
+  --error: light-dark(#b3241f, #f98f82);
+  --on-error: light-dark(#ffffff, #310d0a);
+  --error-container: light-dark(#fee2de, #521d18);
+  --on-error-container: light-dark(#68120f, #ffd6d0);
+}
+[data-palette="ocean"] {
+  --surface: light-dark(#f3f6fa, #0b0f12);
+  --surface-bright: light-dark(#fefefe, #191d22);
+  --surface-container: light-dark(#e8ecf1, #13181c);
+  --surface-container-high: light-dark(#dfe4e9, #1c2126);
+  --surface-container-highest: light-dark(#d6dbe1, #252b30);
+  --on-surface: light-dark(#101418, #e6e8eb);
+  --on-surface-variant: light-dark(#4a5158, #b3b8bd);
+  --outline: light-dark(#6e757d, #7f8489);
+  --outline-variant: light-dark(#c7cdd3, #32363a);
+  --primary: light-dark(#01569c, #98c8ff);
+  --on-primary: light-dark(#ffffff, #001833);
+  --primary-container: light-dark(#c7e1fe, #0b4378);
+  --on-primary-container: light-dark(#002448, #d8eaff);
+  --secondary-container: light-dark(#d2e7ff, #1d2f44);
+  --on-secondary-container: light-dark(#0b2a49, #d3e3f5);
+  --error: light-dark(#b3241f, #f98f82);
+  --on-error: light-dark(#ffffff, #310d0a);
+  --error-container: light-dark(#fee2de, #521d18);
+  --on-error-container: light-dark(#68120f, #ffd6d0);
+}
+[data-palette="sand"] {
+  --surface: light-dark(#faf5ef, #120d08);
+  --surface-bright: light-dark(#fefefd, #221c14);
+  --surface-container: light-dark(#f1ebe3, #1c160e);
+  --surface-container-high: light-dark(#e9e2da, #261f17);
+  --surface-container-highest: light-dark(#e1d9d0, #30291f);
+  --on-surface: light-dark(#18130c, #ebe7e3);
+  --on-surface-variant: light-dark(#584e41, #bdb6ae);
+  --outline: light-dark(#7e7265, #898279);
+  --outline-variant: light-dark(#d4cbc0, #3a342d);
+  --primary: light-dark(#934a01, #f4b489);
+  --on-primary: light-dark(#ffffff, #291100);
+  --primary-container: light-dark(#fed3b3, #653309);
+  --on-primary-container: light-dark(#401a01, #fee2cf);
+  --secondary-container: light-dark(#f7dfd1, #3d291b);
+  --on-secondary-container: light-dark(#3e200a, #efddd2);
+  --error: light-dark(#b3241f, #f98f82);
+  --on-error: light-dark(#ffffff, #310d0a);
+  --error-container: light-dark(#fee2de, #521d18);
+  --on-error-container: light-dark(#68120f, #ffd6d0);
+}
+[data-palette="plum"] {
+  --surface: light-dark(#f8f4f8, #100d11);
+  --surface-bright: light-dark(#fefdff, #1f1b20);
+  --surface-container: light-dark(#eeeaef, #19161a);
+  --surface-container-high: light-dark(#e6e1e7, #231f24);
+  --surface-container-highest: light-dark(#ded9df, #2d282e);
+  --on-surface: light-dark(#161217, #e9e7ea);
+  --on-surface-variant: light-dark(#544d55, #bab6bb);
+  --outline: light-dark(#79727a, #868187);
+  --outline-variant: light-dark(#cfcad1, #373438);
+  --primary: light-dark(#713383, #e1aff1);
+  --on-primary: light-dark(#ffffff, #270630);
+  --primary-container: light-dark(#f2d0fd, #572f64);
+  --on-primary-container: light-dark(#390846, #f7deff);
+  --secondary-container: light-dark(#efddf5, #37273c);
+  --on-secondary-container: light-dark(#361e3d, #e9dcee);
+  --error: light-dark(#b3241f, #f98f82);
+  --on-error: light-dark(#ffffff, #310d0a);
+  --error-container: light-dark(#fee2de, #521d18);
+  --on-error-container: light-dark(#68120f, #ffd6d0);
+}
+[data-palette="graphite"] {
+  --surface: light-dark(#ebedef, #020203);
+  --surface-bright: light-dark(#ffffff, #111213);
+  --surface-container: light-dark(#dcdee1, #08090b);
+  --surface-container-high: light-dark(#d3d4d7, #131416);
+  --surface-container-highest: light-dark(#c9cbce, #1e1f22);
+  --on-surface: light-dark(#030304, #f4f5f6);
+  --on-surface-variant: light-dark(#2b2e33, #c9cbce);
+  --outline: light-dark(#52555b, #95989d);
+  --outline-variant: light-dark(#a2a5aa, #45484c);
+  --primary: light-dark(#151b24, #e5ecf6);
+  --on-primary: light-dark(#ffffff, #040609);
+  --primary-container: light-dark(#ccd1d9, #2f3339);
+  --on-primary-container: light-dark(#04060a, #f3f5f8);
+  --secondary-container: light-dark(#d8dbe0, #24272a);
+  --on-secondary-container: light-dark(#040609, #f0f2f4);
+  --error: light-dark(#b3241f, #f98f82);
+  --on-error: light-dark(#ffffff, #310d0a);
+  --error-container: light-dark(#fee2de, #521d18);
+  --on-error-container: light-dark(#68120f, #ffd6d0);
+}
+
+/* App accent: a closed Color name (AppIcon.tsx TILE) → one tile pair per scheme. It colours only App-scoped pieces: the App icon, tone chips and choice selects. Green is the default. */
+:root, .app-tile-green { --tile-bg: light-dark(#d2f2d7, #174223); --tile-fg: light-dark(#005725, #b7eec1); }
+.app-tile-gray { --tile-bg: light-dark(#e6e9e6, #363936); --tile-fg: light-dark(#444945, #dbdfdb); }
+.app-tile-red { --tile-bg: light-dark(#fee0dd, #572724); --tile-fg: light-dark(#7c2524, #fed2cd); }
+.app-tile-orange { --tile-bg: light-dark(#fee2cf, #542c0d); --tile-fg: light-dark(#6e3602, #fed4b9); }
+.app-tile-yellow { --tile-bg: light-dark(#f4e7c4, #463602); --tile-fg: light-dark(#584503, #f4dc9e); }
+.app-tile-teal { --tile-bg: light-dark(#c4f3ef, #01413f); --tile-fg: light-dark(#035350, #9af0ea); }
+.app-tile-blue { --tile-bg: light-dark(#d7eafe, #173a5c); --tile-fg: light-dark(#024981, #c6e1ff); }
+.app-tile-purple { --tile-bg: light-dark(#ebe3fe, #3e2e57); --tile-fg: light-dark(#53347e, #e3d6fe); }
+.app-tile-pink { --tile-bg: light-dark(#fedeec, #53273d); --tile-fg: light-dark(#742651, #fecee4); }
+
+/* Status containers are the same in every theme. */
+:root {
+  --warning-container: light-dark(#fde8b4, #3f3112); --on-warning-container: light-dark(#492b00, #f8e3b0);
+  --success-container: light-dark(#d3f4d8, #1c3723); --on-success-container: light-dark(#063b19, #ceefd3);
+}

@@ -1,0 +1,184 @@
+{
+  "workflow": "01-agent-to-web",
+  "outcome": "passed",
+  "steps": [
+    {
+      "name": "Open the Runtime and confirm live delivery",
+      "startedAt": "2026-11-25T00:31:33.048Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.634Z"
+    },
+    {
+      "name": "Agent creates Bread",
+      "startedAt": "2026-11-25T00:31:33.634Z",
+      "tool": "records_create",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:33.649Z",
+      "serverCallId": "94737a8b-76c2-4454-a442-71769c11b5ab",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.653Z"
+    },
+    {
+      "name": "Bread appears",
+      "startedAt": "2026-11-25T00:31:33.653Z",
+      "after": "Agent creates Bread",
+      "convergenceMs": 99,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.749Z"
+    },
+    {
+      "name": "Agent renames Milk",
+      "startedAt": "2026-11-25T00:31:33.749Z",
+      "tool": "records_update",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:33.763Z",
+      "serverCallId": "5bd3524c-2b68-421d-84a9-cbc81960a802",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.765Z"
+    },
+    {
+      "name": "The Runtime shows Oat milk in place of Milk",
+      "startedAt": "2026-11-25T00:31:33.766Z",
+      "after": "Agent renames Milk",
+      "convergenceMs": 105,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.868Z"
+    },
+    {
+      "name": "Agent marks both Records bought",
+      "startedAt": "2026-11-25T00:31:33.868Z",
+      "tool": "records_update_many",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:33.884Z",
+      "serverCallId": "5e1cbbda-79ba-4344-a118-42235de3e15f",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.887Z"
+    },
+    {
+      "name": "Both Records are checked",
+      "startedAt": "2026-11-25T00:31:33.887Z",
+      "after": "Agent marks both Records bought",
+      "convergenceMs": 94,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:33.979Z"
+    }
+  ],
+  "mcpCalls": [
+    {
+      "requestId": "7f2523bb-e210-4db3-a889-df00e6509f0f",
+      "callId": "aa560269-4fae-4b43-ab43-500635324ce7",
+      "method": "tools/call",
+      "tool": "templates_list",
+      "startedAt": "2026-11-25T00:31:32.928Z",
+      "durationMs": 64.20760100000007,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "B0tB1Gna6K9ao50AaZOt3K0o3lXXVFDh",
+      "connectionId": "c_sct1wdxjq2k03bdm",
+      "mutations": []
+    },
+    {
+      "requestId": "842ce41d-dc0a-4dfd-af17-259667dc77bf",
+      "callId": "56070b5c-f9ba-4001-83c9-09f2edaa3609",
+      "method": "tools/call",
+      "tool": "app_create",
+      "startedAt": "2026-11-25T00:31:32.997Z",
+      "durationMs": 37.45333800000026,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "B0tB1Gna6K9ao50AaZOt3K0o3lXXVFDh",
+      "connectionId": "c_sct1wdxjq2k03bdm",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_r7axj8bllelokikz",
+          "seq": 1
+        },
+        {
+          "kind": "app_setting_event",
+          "appId": "a_r7axj8bllelokikz",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "requestId": "9e0f7085-463a-4608-a95d-94139e9a79b7",
+      "callId": "57481125-0c53-4317-9079-7f1d549646e9",
+      "method": "tools/call",
+      "tool": "apps_describe",
+      "startedAt": "2026-11-25T00:31:33.037Z",
+      "durationMs": 8.834122999999636,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "B0tB1Gna6K9ao50AaZOt3K0o3lXXVFDh",
+      "connectionId": "c_sct1wdxjq2k03bdm",
+      "mutations": []
+    },
+    {
+      "requestId": "c635e3c8-c08a-480d-8801-4fcaa67da520",
+      "callId": "94737a8b-76c2-4454-a442-71769c11b5ab",
+      "method": "tools/call",
+      "tool": "records_create",
+      "startedAt": "2026-11-25T00:31:33.636Z",
+      "durationMs": 12.393992000000253,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "B0tB1Gna6K9ao50AaZOt3K0o3lXXVFDh",
+      "connectionId": "c_sct1wdxjq2k03bdm",
+      "mutations": [
+        {
+          "kind": "record_event",
+          "appId": "a_r7axj8bllelokikz",
+          "seq": 2,
+          "recordId": "r_cwk0bnlg03w1a859"
+        }
+      ]
+    },
+    {
+      "requestId": "fa34cff9-b06d-4e05-bc68-167320b2a0a1",
+      "callId": "5bd3524c-2b68-421d-84a9-cbc81960a802",
+      "method": "tools/call",
+      "tool": "records_update",
+      "startedAt": "2026-11-25T00:31:33.750Z",
+      "durationMs": 11.32809399999951,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "B0tB1Gna6K9ao50AaZOt3K0o3lXXVFDh",
+      "connectionId": "c_sct1wdxjq2k03bdm",
+      "mutations": [
+        {
+          "kind": "record_event",
+          "appId": "a_r7axj8bllelokikz",
+          "seq": 3,
+          "recordId": "r_agu88q9ltjbmro9c"
+        }
+      ]
+    },
+    {
+      "requestId": "3d2af661-1822-4557-bfd7-ba7f9481be1e",
+      "callId": "5e1cbbda-79ba-4344-a118-42235de3e15f",
+      "method": "tools/call",
+      "tool": "records_update_many",
+      "startedAt": "2026-11-25T00:31:33.869Z",
+      "durationMs": 12.885599999999613,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "B0tB1Gna6K9ao50AaZOt3K0o3lXXVFDh",
+      "connectionId": "c_sct1wdxjq2k03bdm",
+      "mutations": [
+        {
+          "kind": "record_event",
+          "appId": "a_r7axj8bllelokikz",
+          "seq": 4,
+          "recordId": "r_agu88q9ltjbmro9c"
+        },
+        {
+          "kind": "record_event",
+          "appId": "a_r7axj8bllelokikz",
+          "seq": 5,
+          "recordId": "r_cwk0bnlg03w1a859"
+        }
+      ]
+    }
+  ]
+}

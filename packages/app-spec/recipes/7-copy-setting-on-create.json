@@ -1,0 +1,62 @@
+{
+  "recipe": "copy-setting-on-create",
+  "title": "Keep the rate when earned",
+  "whenToUse": "A shared rate can change, but a past payment must keep the rate and amount agreed then. Declare the current rate as an App Setting. The Action copies it into a stored Field and calculates the amount once when creating the earning. Summaries aggregate those stored amounts. Reading app.rate directly in a Rollup would instead revalue every past earning whenever the rate changes. Ask which behaviour the person intends before choosing. A Computed Field shows one chore at the live rate from points × app.rate; a Rollup summarizes other Records; the App Setting holds the one shared current rate.",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Pocket money",
+    "settings": [{ "key": "rate", "label": "Euro per point", "type": "decimal", "scale": 2, "min": "0", "currency": "EUR", "default": "0.20" }],
+    "entities": [
+      {
+        "key": "chore", "label": "Chore", "titleField": "name", "allowPrivate": false,
+        "fields": [
+          { "key": "name", "label": "Chore", "type": "text", "required": true },
+          { "key": "points", "label": "Points", "type": "number", "integer": true, "min": 0, "default": 1 },
+          { "key": "current_amount", "label": "At the current rate", "type": "computed", "resultType": "decimal", "scale": 2, "currency": "EUR",
+            "expression": { "fn": "mul", "args": [{ "field": "points" }, { "var": "app.rate" }] } }
+        ],
+        "actions": [{ "key": "earn", "label": "Earn points", "needs": [{ "name": "day", "type": "day" }], "steps": [
+          { "create": "earning", "values": {
+            "chore": { "this": "$id" }, "day": { "var": "view.day" }, "rate": { "var": "app.rate" },
+            "amount": { "fn": "mul", "args": [{ "field": "points" }, { "var": "app.rate" }] }
+          } }
+        ] }]
+      },
+      {
+        "key": "earning", "label": "Earning", "titleField": "day", "allowPrivate": false,
+        "fields": [
+          { "key": "day", "label": "Day", "type": "date", "defaultToday": true },
+          { "key": "chore", "label": "Chore", "type": "relation", "target": "chore", "required": true },
+          { "key": "rate", "label": "Rate when earned", "type": "decimal", "scale": 2, "currency": "EUR", "default": { "var": "app.rate" } },
+          { "key": "amount", "label": "Amount earned", "type": "decimal", "scale": 2, "currency": "EUR" }
+        ]
+      }
+    ],
+    "views": [
+      { "key": "chores", "label": "Chores", "variables": [{ "name": "day", "label": "Day", "type": "day", "max": "today" }], "blocks": [
+        { "type": "text", "text": "Current rate: {app.rate}. Each earning keeps the rate when it was recorded." },
+        { "type": "list", "entity": "chore", "fields": ["points", "current_amount"], "create": true, "trailing": { "control": "button", "on": { "press": "earn" } } }
+      ] },
+      { "key": "earnings", "label": "Earnings", "blocks": [
+        { "type": "metric", "label": "Earned", "entity": "earning", "value": { "agg": "sum", "field": "amount" } },
+        { "type": "table", "entity": "earning", "fields": ["chore", "rate", "amount"], "refine": true }
+      ] }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "A family records chores and pocket money together.", "by": "agent" },
+      "daily": { "text": "Choose a day and record an earning for a chore. Read past amounts in Earnings.", "by": "agent" },
+      "done": { "text": "An earning is recorded once per tap and can be corrected or moved to Trash.", "by": "agent" },
+      "numbers": { "text": "The total of amounts agreed when each earning was recorded. Changing the current rate never recalculates past payments.", "by": "agent" },
+      "sharing": { "text": "All chores and earnings are shared with App Members.", "by": "agent" },
+      "elsewhere": { "text": "On a phone after a chore and a laptop to review earnings.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Record an earning for a chore on the chosen day", "view": "chores", "action": "earn" },
+      { "text": "Add a chore", "view": "chores", "create": "chore" },
+      { "text": "Review agreed amounts", "view": "earnings" }
+    ]
+  }
+}

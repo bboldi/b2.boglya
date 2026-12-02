@@ -1,0 +1,159 @@
+{
+  "workflow": "03-extend-and-use",
+  "outcome": "passed",
+  "steps": [
+    {
+      "name": "Open the Runtime and confirm live delivery",
+      "startedAt": "2026-11-25T00:31:38.921Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:39.470Z"
+    },
+    {
+      "name": "Agent adds the Packing View, Packing note Field and Mark packed Action",
+      "startedAt": "2026-11-25T00:31:39.474Z",
+      "tool": "app_update_spec",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:39.491Z",
+      "serverCallId": "dc179de5-975d-4df0-b203-8c0767457bc5",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:39.496Z"
+    },
+    {
+      "name": "Packing appears in navigation",
+      "startedAt": "2026-11-25T00:31:39.496Z",
+      "after": "Agent adds the Packing View, Packing note Field and Mark packed Action",
+      "convergenceMs": 78,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:39.569Z"
+    },
+    {
+      "name": "Person navigates to Packing and saves the new Field in the form",
+      "startedAt": "2026-11-25T00:31:39.569Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:40.161Z"
+    },
+    {
+      "name": "Agent reads the new Field value",
+      "startedAt": "2026-11-25T00:31:40.161Z",
+      "tool": "records_get",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:40.171Z",
+      "serverCallId": "cfe00d1a-c971-4d72-81fd-6b85b7fde4ae",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:40.174Z"
+    },
+    {
+      "name": "Person runs Mark packed and sees its effect",
+      "startedAt": "2026-11-25T00:31:40.174Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:40.260Z"
+    },
+    {
+      "name": "Agent reads the Action result",
+      "startedAt": "2026-11-25T00:31:40.260Z",
+      "tool": "records_get",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:40.268Z",
+      "serverCallId": "be9b8e21-0853-45db-9902-32c8d6ea43db",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:40.273Z"
+    }
+  ],
+  "mcpCalls": [
+    {
+      "requestId": "e7c78268-bb07-4edd-b1e1-b54f662f3547",
+      "callId": "44450268-4ce1-4f6f-9ad5-08fb0d7f17a7",
+      "method": "tools/call",
+      "tool": "templates_list",
+      "startedAt": "2026-11-25T00:31:38.880Z",
+      "durationMs": 18.92040300000008,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "wMGSH698fJUYKQPbYqw94YBNmr9zTdFA",
+      "connectionId": "c_57ubgnu88gyvi3sy",
+      "mutations": []
+    },
+    {
+      "requestId": "578e5c7b-2389-4449-8743-ee221a6be8d6",
+      "callId": "d18c7a21-ccbb-4759-9e00-7cec4941922c",
+      "method": "tools/call",
+      "tool": "app_create",
+      "startedAt": "2026-11-25T00:31:38.902Z",
+      "durationMs": 8.497145999999702,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "wMGSH698fJUYKQPbYqw94YBNmr9zTdFA",
+      "connectionId": "c_57ubgnu88gyvi3sy",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_juba7ic9apami9bo",
+          "seq": 1
+        },
+        {
+          "kind": "app_setting_event",
+          "appId": "a_juba7ic9apami9bo",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "requestId": "43e78b31-887a-4cd3-9d16-9690f400ccda",
+      "callId": "87759ba1-3ec1-4fb9-87a6-62881a71d0cc",
+      "method": "tools/call",
+      "tool": "apps_describe",
+      "startedAt": "2026-11-25T00:31:38.913Z",
+      "durationMs": 7.192108999999618,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "wMGSH698fJUYKQPbYqw94YBNmr9zTdFA",
+      "connectionId": "c_57ubgnu88gyvi3sy",
+      "mutations": []
+    },
+    {
+      "requestId": "16e5da56-b903-4209-8043-c4650b14d50e",
+      "callId": "dc179de5-975d-4df0-b203-8c0767457bc5",
+      "method": "tools/call",
+      "tool": "app_update_spec",
+      "startedAt": "2026-11-25T00:31:39.475Z",
+      "durationMs": 14.418675000000803,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "wMGSH698fJUYKQPbYqw94YBNmr9zTdFA",
+      "connectionId": "c_57ubgnu88gyvi3sy",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_juba7ic9apami9bo",
+          "seq": 2
+        }
+      ]
+    },
+    {
+      "requestId": "9c45d0cf-2499-4e0f-a0cb-2e520a62924b",
+      "callId": "cfe00d1a-c971-4d72-81fd-6b85b7fde4ae",
+      "method": "tools/call",
+      "tool": "records_get",
+      "startedAt": "2026-11-25T00:31:40.163Z",
+      "durationMs": 6.391920000000027,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "wMGSH698fJUYKQPbYqw94YBNmr9zTdFA",
+      "connectionId": "c_57ubgnu88gyvi3sy",
+      "mutations": []
+    },
+    {
+      "requestId": "b3bccf2e-157a-466a-9c4c-7d4872b7c952",
+      "callId": "be9b8e21-0853-45db-9902-32c8d6ea43db",
+      "method": "tools/call",
+      "tool": "records_get",
+      "startedAt": "2026-11-25T00:31:40.261Z",
+      "durationMs": 5.9763440000006085,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "wMGSH698fJUYKQPbYqw94YBNmr9zTdFA",
+      "connectionId": "c_57ubgnu88gyvi3sy",
+      "mutations": []
+    }
+  ]
+}

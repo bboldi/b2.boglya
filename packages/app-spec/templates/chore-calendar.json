@@ -1,0 +1,123 @@
+{
+  "key": "chore-calendar",
+  "spec": {
+    "dslVersion": "2",
+    "navigation": "tabs",
+    "name": "Chore Calendar",
+    "description": "Who does which chore on which day",
+    "icon": "house",
+    "accentColor": "teal",
+    "entities": [
+      {
+        "key": "chore",
+        "label": "Chore",
+        "titleField": "title",
+        "assigneeField": "who",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "title", "label": "Chore", "type": "text", "required": true, "maxLength": 200 },
+          { "key": "who", "label": "Who", "type": "person", "defaultCurrentPerson": true },
+          { "key": "on", "label": "Day", "type": "date", "required": true, "defaultToday": true, "remind": { "before": "P0D", "unless": { "field": "done", "op": "eq", "value": true } } },
+          { "key": "done", "label": "Done", "type": "boolean", "default": false },
+          { "key": "notes", "label": "Notes", "type": "longText" }
+        ],
+        "detail": { "fields": [
+          "title",
+          "who",
+          { "field": "on", "emphasis": [{ "when": { "fn": "and", "args": [
+            { "fn": "not", "args": [{ "field": "done" }] },
+            { "fn": "lt", "args": [{ "field": "on" }, { "var": "today" }] }
+          ] }, "use": "danger" }] },
+          "done",
+          "notes"
+        ] },
+        "form": { "fields": ["title", "who", "on", "notes"] }
+      }
+    ],
+    "views": [
+      {
+        "key": "day",
+        "label": "Day",
+        "variables": [{ "name": "day", "label": "Day", "type": "day" }],
+        "blocks": [
+          {
+            "type": "calendar",
+            "entity": "chore",
+            "dateField": "on",
+            "day": "day",
+            "leading": { "control": "check", "field": "done" },
+            "supporting": ["who"],
+            "rowEmphasis": [
+              { "when": { "field": "done" }, "use": "subdued" },
+              { "when": { "fn": "lt", "args": [{ "field": "on" }, { "var": "today" }] }, "use": "danger" }
+            ],
+            "create": true
+          }
+        ]
+      },
+      {
+        "key": "mine",
+        "label": "My chores",
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "chore",
+            "filter": { "and": [
+              { "field": "who", "op": "eq", "value": { "currentPerson": true } },
+              { "or": [
+                { "field": "done", "op": "eq", "value": false },
+                { "field": "$updatedAt", "op": "eq", "value": { "relative": "today" } }
+              ] }
+            ] },
+            "sort": [{ "field": "done" }, { "field": "on" }],
+            "leading": { "control": "check", "field": "done" },
+            "supporting": ["on"],
+            "rowEmphasis": [
+              { "when": { "field": "done" }, "use": "subdued" },
+              { "when": { "fn": "lt", "args": [{ "field": "on" }, { "var": "today" }] }, "use": "danger" }
+            ],
+            "create": true,
+            "quickAdd": true
+          }
+        ]
+      },
+      {
+        "key": "all",
+        "label": "All chores",
+        "blocks": [
+          {
+            "type": "table",
+            "refine": true,
+            "entity": "chore",
+            "sort": [{ "field": "on", "direction": "desc" }],
+            "leading": { "control": "check", "field": "done" },
+            "fields": ["who", "on"],
+            "rowEmphasis": [
+              { "when": { "field": "done" }, "use": "subdued" },
+              { "when": { "fn": "lt", "args": [{ "field": "on" }, { "var": "today" }] }, "use": "danger" }
+            ],
+            "create": true
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "A household. Every chore has one person who does it on one day, and everyone sees all chores.", "by": "agent" },
+      "daily": { "text": "Open the day, see whose chore is due, and tick a chore when it is done. Plan the coming days by adding chores with a person and a day.", "by": "agent" },
+      "done": { "text": "A chore is done when it is ticked. The tick can be taken back. A chore that is not ticked after its day is shown as overdue.", "by": "agent" },
+      "numbers": { "text": "None.", "by": "agent" },
+      "sharing": { "text": "Everything is shared; nothing is private.", "by": "agent" },
+      "elsewhere": { "text": "On a phone, once or twice a day.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Tick a chore of the day when it is done", "view": "day", "field": "done" },
+      { "text": "Plan a chore for a person and a day", "view": "day", "create": "chore" },
+      { "text": "Tick one of my chores, an overdue one included", "view": "mine", "field": "done" },
+      { "text": "Add a chore for myself today", "view": "mine", "create": "chore" },
+      { "text": "Look through every chore, past ones included", "view": "all" }
+    ]
+  }
+}

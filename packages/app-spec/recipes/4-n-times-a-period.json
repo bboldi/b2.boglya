@@ -1,0 +1,118 @@
+{
+  "recipe": "n-times-a-period",
+  "title": "N times a period",
+  "whenToUse": "Something should happen a number of times in a week or a month, on any days: three workouts a week, two calls a month. Each time is a log Record. A Rollup Field counts the current period, a progress Control compares it with the target, and a streak counts the consecutive periods in which the target was reached. A metric counts activities still below the target using the same per-reader Rollup (at most 500 parent candidates). The target is the same number in the progress target and in the streak's atLeast; change both together. The button records today; an earlier day is added as a Record in the History View.",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Workouts",
+    "description": "Three sessions a week, any day",
+    "icon": "dumbbell",
+    "accentColor": "orange",
+    "entities": [
+      {
+        "key": "activity",
+        "label": "Activity",
+        "titleField": "name",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "name", "label": "Name", "type": "text", "required": true },
+          {
+            "key": "week_count", "label": "This week", "type": "rollup", "resultType": "number",
+            "expression": {
+              "agg": "count", "from": "session", "via": "activity",
+              "where": { "and": [
+                { "field": "day", "op": "eq", "value": { "relative": "thisWeek" } },
+                { "field": "$createdBy", "op": "eq", "value": { "currentPerson": true } }
+              ] }
+            }
+          },
+          {
+            "key": "week_streak", "label": "Weeks in a row", "type": "rollup", "resultType": "number",
+            "expression": {
+              "streak": {
+                "from": "session", "via": "activity", "dateField": "day", "period": "week", "atLeast": 3,
+                "where": { "field": "$createdBy", "op": "eq", "value": { "currentPerson": true } }
+              }
+            }
+          }
+        ],
+        "actions": [
+          {
+            "key": "did_it",
+            "label": "Did it today",
+            "steps": [
+              { "create": "session", "values": { "activity": { "this": "$id" }, "day": { "var": "today" } } }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "session",
+        "label": "Session",
+        "titleField": "day",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "activity", "label": "Activity", "type": "relation", "target": "activity", "required": true },
+          { "key": "day", "label": "Day", "type": "date", "required": true, "defaultToday": true },
+          { "key": "note", "label": "Note", "type": "text" }
+        ]
+      }
+    ],
+    "views": [
+      {
+        "key": "week",
+        "label": "This week",
+        "blocks": [
+          {
+            "type": "cards",
+            "entity": "activity",
+            "supporting": [
+              { "control": "progress", "shape": "ring", "state": { "field": "week_count" }, "target": { "value": 3 } },
+              "week_streak"
+            ],
+            "trailing": { "control": "button", "icon": "check-square", "on": { "press": "did_it" } },
+            "create": true
+          },
+          {
+            "type": "metric", "entity": "activity", "label": "Activities below target",
+            "value": { "agg": "count" },
+            "filter": { "field": "week_count", "op": "lt", "value": 3 }
+          }
+        ]
+      },
+      {
+        "key": "history",
+        "label": "History",
+        "blocks": [
+          {
+            "type": "table",
+            "entity": "session",
+            "sort": [{ "field": "day", "direction": "desc" }],
+            "fields": ["day", "activity", "note"],
+            "create": true,
+            "refine": true
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "A few people who train separately and each follow their own sessions.", "by": "agent" },
+      "daily": { "text": "After a workout I press the button on that activity. On other days I only look at the ring.", "by": "agent" },
+      "done": { "text": "A week is done when it has three sessions. A session added by mistake is deleted in History.", "by": "agent" },
+      "numbers": { "text": "Sessions this week against three, and the number of weeks in a row with three or more.", "by": "agent" },
+      "sharing": { "text": "Activities are shared; sessions are counted per person.", "by": "agent" },
+      "elsewhere": { "text": "On a phone, a few times a week.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Record today's session", "view": "week", "action": "did_it" },
+      { "text": "Add a session for an earlier day", "view": "history", "create": "session" },
+      { "text": "Add a new activity", "view": "week", "create": "activity" }
+    ],
+    "decisions": [
+      { "question": "backfill", "answer": "The button records today. An earlier day is added as a Session in the History View.", "by": "agent" }
+    ]
+  }
+}

@@ -1,0 +1,376 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Reading List",
+  "description": "Books to read, reading and read",
+  "icon": "book-open",
+  "accentColor": "purple",
+  "entities": [
+   {
+    "key": "book",
+    "label": "Book",
+    "titleField": "title",
+    "allowPrivate": true,
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "author",
+      "label": "Author",
+      "type": "text"
+     },
+     {
+      "key": "status",
+      "label": "Status",
+      "type": "choice",
+      "default": "want",
+      "options": [
+       {
+        "key": "want",
+        "label": "Want to read",
+        "color": "gray"
+       },
+       {
+        "key": "reading",
+        "label": "Reading",
+        "color": "blue"
+       },
+       {
+        "key": "done",
+        "label": "Read",
+        "color": "green"
+       },
+       {
+        "key": "dropped",
+        "label": "Dropped",
+        "color": "red"
+       }
+      ]
+     },
+     {
+      "key": "genre",
+      "label": "Genre",
+      "type": "choice",
+      "options": [
+       {
+        "key": "novel",
+        "label": "Novel",
+        "color": "purple"
+       },
+       {
+        "key": "crime",
+        "label": "Crime",
+        "color": "red"
+       },
+       {
+        "key": "scifi",
+        "label": "Sci-fi",
+        "color": "teal"
+       },
+       {
+        "key": "history",
+        "label": "History",
+        "color": "orange"
+       },
+       {
+        "key": "science",
+        "label": "Science",
+        "color": "blue"
+       },
+       {
+        "key": "kids",
+        "label": "Children",
+        "color": "yellow"
+       }
+      ]
+     },
+     {
+      "key": "pages",
+      "label": "Pages",
+      "type": "number",
+      "integer": true,
+      "min": 1
+     },
+     {
+      "key": "rating",
+      "label": "Rating",
+      "type": "number",
+      "display": "rating",
+      "integer": true,
+      "min": 1,
+      "max": 5
+     },
+     {
+      "key": "finished",
+      "label": "Finished",
+      "type": "date"
+     },
+     {
+      "key": "reader",
+      "label": "Reader",
+      "type": "person",
+      "defaultCurrentPerson": true
+     },
+     {
+      "key": "notes",
+      "label": "Notes",
+      "type": "longText"
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "shelf",
+    "label": "Shelf",
+    "variables": [
+     {
+      "name": "who",
+      "type": "person"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "board",
+      "entity": "book",
+      "groupBy": "status",
+      "filter": {
+       "field": "reader",
+       "op": "eq",
+       "value": {
+        "var": "view.who"
+       }
+      },
+      "fields": [
+       "author",
+       "genre"
+      ],
+      "create": true,
+      "supporting": [
+       {
+        "control": "rating",
+        "field": "rating"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "stats",
+    "label": "Stats",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "third",
+      "label": "Read this year",
+      "entity": "book",
+      "filter": {
+       "and": [
+        {
+         "field": "status",
+         "op": "eq",
+         "value": "done"
+        },
+        {
+         "field": "finished",
+         "op": "eq",
+         "value": {
+          "relative": "thisYear"
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "metric",
+      "width": "third",
+      "label": "Pages this year",
+      "entity": "book",
+      "filter": {
+       "and": [
+        {
+         "field": "status",
+         "op": "eq",
+         "value": "done"
+        },
+        {
+         "field": "finished",
+         "op": "eq",
+         "value": {
+          "relative": "thisYear"
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "sum",
+       "field": "pages"
+      }
+     },
+     {
+      "type": "metric",
+      "width": "third",
+      "label": "Average rating",
+      "entity": "book",
+      "filter": {
+       "field": "status",
+       "op": "eq",
+       "value": "done"
+      },
+      "value": {
+       "agg": "avg",
+       "field": "rating"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "label": "Finished per month",
+      "entity": "book",
+      "filter": {
+       "and": [
+        {
+         "field": "status",
+         "op": "eq",
+         "value": "done"
+        },
+        {
+         "field": "finished",
+         "op": "eq",
+         "value": {
+          "relative": "thisYear"
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "count"
+      },
+      "groupBy": {
+       "field": "finished",
+       "bucket": "month"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "pie",
+      "width": "half",
+      "label": "Genres read",
+      "entity": "book",
+      "filter": {
+       "field": "status",
+       "op": "eq",
+       "value": "done"
+      },
+      "value": {
+       "agg": "count"
+      },
+      "groupBy": {
+       "field": "genre"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "width": "half",
+      "label": "Who reads",
+      "entity": "book",
+      "filter": {
+       "field": "status",
+       "op": "eq",
+       "value": "done"
+      },
+      "value": {
+       "agg": "count"
+      },
+      "groupBy": {
+       "field": "reader"
+      }
+     }
+    ]
+   },
+   {
+    "key": "all",
+    "label": "All books",
+    "blocks": [
+     {
+      "type": "table",
+      "entity": "book",
+      "fields": [
+       "title",
+       "author",
+       "status",
+       "rating",
+       "finished",
+       "reader"
+      ],
+      "sort": [
+       {
+        "field": "finished",
+        "direction": "desc"
+       }
+      ],
+      "refine": true
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "Two adults and a teenager who read and swap books.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Add a book when someone recommends it, move it to Reading and then Read, rate it when finished.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A book is done when it is moved to Read (or Dropped) and has a finished date.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Books and pages read this year, average rating, books finished per month, genres, who reads most.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared, so we can recommend to each other; a book can be private.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phone in a bookshop, laptop for the yearly look back.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Add a book to read",
+    "view": "shelf",
+    "create": "book"
+   },
+   {
+    "text": "Move a book through its status",
+    "view": "shelf",
+    "field": "status"
+   },
+   {
+    "text": "Look at this year's reading",
+    "view": "stats"
+   },
+   {
+    "text": "Find a book read earlier",
+    "view": "all"
+   }
+  ]
+ }
+}

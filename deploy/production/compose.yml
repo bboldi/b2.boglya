@@ -1,0 +1,16 @@
+# Lives at /opt/boglya/compose.yml on the VPS; the production deploy workflow copies it there.
+# Secrets (BETTER_AUTH_SECRET, VAPID keys) are in /opt/boglya/.env, which never leaves the VPS.
+# The host Caddy proxies boglya.b2ss.com to 127.0.0.1:3200 (/etc/caddy/conf.d/boglya.caddy).
+# The deploy keeps the image it replaces as boglya:previous; see docs/operator.md "Production deploys".
+services:
+  boglya:
+    image: boglya:production
+    restart: unless-stopped
+    stop_grace_period: 1m
+    ports: ["127.0.0.1:3200:3000"]
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://boglya.b2ss.com
+    volumes: [data:/data]
+volumes:
+  data:

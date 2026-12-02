@@ -1,0 +1,111 @@
+{
+  "workflow": "02-web-to-agent",
+  "outcome": "passed",
+  "steps": [
+    {
+      "name": "Open the Runtime and confirm live delivery",
+      "startedAt": "2026-11-25T00:31:36.112Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:36.607Z"
+    },
+    {
+      "name": "Person checks Bought",
+      "startedAt": "2026-11-25T00:31:36.611Z",
+      "responseAt": "2026-11-25T00:31:36.774Z",
+      "httpStatus": 200,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:36.791Z"
+    },
+    {
+      "name": "The Runtime shows Bought",
+      "startedAt": "2026-11-25T00:31:36.791Z",
+      "after": "Person checks Bought",
+      "convergenceMs": 32,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:36.807Z"
+    },
+    {
+      "name": "Agent reads Milk",
+      "startedAt": "2026-11-25T00:31:36.807Z",
+      "tool": "records_get",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:36.834Z",
+      "serverCallId": "d01cabb2-b5a0-42bf-894b-99b759a61bc7",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:36.839Z"
+    },
+    {
+      "name": "Bought is still checked",
+      "startedAt": "2026-11-25T00:31:36.839Z",
+      "after": "Agent reads Milk",
+      "convergenceMs": 18,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:36.853Z"
+    }
+  ],
+  "mcpCalls": [
+    {
+      "requestId": "d4de75a3-4289-490f-9fac-a7b52cd20ffc",
+      "callId": "ee85c431-1599-4e49-b328-a6539ef19850",
+      "method": "tools/call",
+      "tool": "templates_list",
+      "startedAt": "2026-11-25T00:31:36.066Z",
+      "durationMs": 13.38542200000029,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "R5otLIiahr6p3tMrKaUMOnReb3hIrZZT",
+      "connectionId": "c_bx9wxgvdqnif35kl",
+      "mutations": []
+    },
+    {
+      "requestId": "f244ce19-d342-45c8-ac19-3ee921fb7a8a",
+      "callId": "b3879e5c-a73f-49ec-88ff-1ab6ac67339f",
+      "method": "tools/call",
+      "tool": "app_create",
+      "startedAt": "2026-11-25T00:31:36.092Z",
+      "durationMs": 10.2903239999996,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "R5otLIiahr6p3tMrKaUMOnReb3hIrZZT",
+      "connectionId": "c_bx9wxgvdqnif35kl",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_4w3f270qy1l15dud",
+          "seq": 1
+        },
+        {
+          "kind": "app_setting_event",
+          "appId": "a_4w3f270qy1l15dud",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "requestId": "88778839-03c6-452a-b4a9-dcb2f737f944",
+      "callId": "929dde3f-af37-4b47-b4b6-eaf744eb99db",
+      "method": "tools/call",
+      "tool": "apps_describe",
+      "startedAt": "2026-11-25T00:31:36.104Z",
+      "durationMs": 6.392412000000149,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "R5otLIiahr6p3tMrKaUMOnReb3hIrZZT",
+      "connectionId": "c_bx9wxgvdqnif35kl",
+      "mutations": []
+    },
+    {
+      "requestId": "b2ceb320-3de4-488c-9740-193e5a1c98c1",
+      "callId": "d01cabb2-b5a0-42bf-894b-99b759a61bc7",
+      "method": "tools/call",
+      "tool": "records_get",
+      "startedAt": "2026-11-25T00:31:36.809Z",
+      "durationMs": 15.347432000000481,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "R5otLIiahr6p3tMrKaUMOnReb3hIrZZT",
+      "connectionId": "c_bx9wxgvdqnif35kl",
+      "mutations": []
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+services:
+  boglya:
+    build: ..
+    image: boglya:local
+    restart: unless-stopped
+    stop_grace_period: 1m
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL to the public HTTPS root URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Generate a unique BETTER_AUTH_SECRET first}
+      PORT: 3000
+      DATA_DIR: /data
+      DCR_ENABLED: ${DCR_ENABLED:-false}
+      TRASH_DAYS: ${TRASH_DAYS:-30}
+      TZ: ${TZ:-UTC}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    volumes:
+      - data:/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to the dedicated hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      boglya:
+        condition: service_healthy
+volumes:
+  data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,173 @@
+{
+  "workflow": "05-access-change",
+  "outcome": "passed",
+  "steps": [
+    {
+      "name": "Open the Runtime and confirm live delivery",
+      "startedAt": "2026-11-25T00:31:46.613Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.066Z"
+    },
+    {
+      "name": "Contributor’s Agent marks Milk bought",
+      "startedAt": "2026-11-25T00:31:47.074Z",
+      "tool": "records_update",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:47.083Z",
+      "serverCallId": "57778959-fc05-4b41-86e0-b51c6bb58113",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.086Z"
+    },
+    {
+      "name": "The Contributor can still operate Bought",
+      "startedAt": "2026-11-25T00:31:47.086Z",
+      "after": "Contributor’s Agent marks Milk bought",
+      "convergenceMs": 85,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.169Z"
+    },
+    {
+      "name": "Owner demotes the Contributor to Viewer through Governance",
+      "startedAt": "2026-11-25T00:31:47.169Z",
+      "responseAt": "2026-11-25T00:31:47.173Z",
+      "httpStatus": 204,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.173Z"
+    },
+    {
+      "name": "The Viewer sees Milk with read-only Controls",
+      "startedAt": "2026-11-25T00:31:47.173Z",
+      "after": "Owner demotes the Contributor to Viewer through Governance",
+      "convergenceMs": 69,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.243Z"
+    },
+    {
+      "name": "Viewer’s Agent cannot change Bought",
+      "startedAt": "2026-11-25T00:31:47.243Z",
+      "tool": "records_update",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:47.250Z",
+      "mcpError": "FORBIDDEN",
+      "serverCallId": "aaafad29-f42d-4004-8806-dda4bc44d3b5",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.253Z"
+    },
+    {
+      "name": "Bought stays read-only after the denied write",
+      "startedAt": "2026-11-25T00:31:47.253Z",
+      "after": "Viewer’s Agent cannot change Bought",
+      "convergenceMs": 20,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.271Z"
+    },
+    {
+      "name": "Viewer’s Agent can still read Milk",
+      "startedAt": "2026-11-25T00:31:47.271Z",
+      "tool": "records_get",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:47.278Z",
+      "serverCallId": "d1265b84-bbc9-4923-92c4-a17aae7ae834",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:47.281Z"
+    }
+  ],
+  "mcpCalls": [
+    {
+      "requestId": "529afe84-4ad0-45f9-bc27-13262a3cf081",
+      "callId": "44241577-cea1-4cf7-973d-4f04dafe11bb",
+      "method": "tools/call",
+      "tool": "templates_list",
+      "startedAt": "2026-11-25T00:31:46.263Z",
+      "durationMs": 12.543791999996756,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "oORBOwTYUMCNBjpHO1qXrfR9E1Bh5zvW",
+      "connectionId": "c_thzp9g36k7ud55w9",
+      "mutations": []
+    },
+    {
+      "requestId": "86057c62-6816-42ea-8efc-ef6db86cddb3",
+      "callId": "f55d89d2-0043-4c7a-b8c4-d4eb7fb428a0",
+      "method": "tools/call",
+      "tool": "app_create",
+      "startedAt": "2026-11-25T00:31:46.287Z",
+      "durationMs": 7.994151999999303,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "oORBOwTYUMCNBjpHO1qXrfR9E1Bh5zvW",
+      "connectionId": "c_thzp9g36k7ud55w9",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_0nzskin1ng583u95",
+          "seq": 1
+        },
+        {
+          "kind": "app_setting_event",
+          "appId": "a_0nzskin1ng583u95",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "requestId": "9a51e81b-f068-425e-a648-2daa69431a0d",
+      "callId": "b9344dc8-2f3f-45da-b568-d6a28ea93d49",
+      "method": "tools/call",
+      "tool": "apps_describe",
+      "startedAt": "2026-11-25T00:31:46.298Z",
+      "durationMs": 6.162799000001542,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "oORBOwTYUMCNBjpHO1qXrfR9E1Bh5zvW",
+      "connectionId": "c_thzp9g36k7ud55w9",
+      "mutations": []
+    },
+    {
+      "requestId": "ac0ea262-2ab1-4ca7-8ff5-2c6094f3c3e4",
+      "callId": "57778959-fc05-4b41-86e0-b51c6bb58113",
+      "method": "tools/call",
+      "tool": "records_update",
+      "startedAt": "2026-11-25T00:31:47.075Z",
+      "durationMs": 7.072350999998889,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "3y2W15Xm6CdSjhsc7VNqVDPo8krXz50T",
+      "connectionId": "c_rs5ta38sciqz5w31",
+      "mutations": [
+        {
+          "kind": "record_event",
+          "appId": "a_0nzskin1ng583u95",
+          "seq": 2,
+          "recordId": "r_dwqzug9v20icron7"
+        }
+      ]
+    },
+    {
+      "requestId": "6c9cdcd6-dc9a-4232-b410-505b3011a59c",
+      "callId": "aaafad29-f42d-4004-8806-dda4bc44d3b5",
+      "method": "tools/call",
+      "tool": "records_update",
+      "startedAt": "2026-11-25T00:31:47.244Z",
+      "durationMs": 4.929235999999946,
+      "outcome": "tool_error",
+      "errorCode": "FORBIDDEN",
+      "personId": "3y2W15Xm6CdSjhsc7VNqVDPo8krXz50T",
+      "connectionId": "c_rs5ta38sciqz5w31",
+      "mutations": []
+    },
+    {
+      "requestId": "59e2baa0-74c9-49ed-8bc9-34db4fe288ca",
+      "callId": "d1265b84-bbc9-4923-92c4-a17aae7ae834",
+      "method": "tools/call",
+      "tool": "records_get",
+      "startedAt": "2026-11-25T00:31:47.272Z",
+      "durationMs": 5.452099000001908,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "3y2W15Xm6CdSjhsc7VNqVDPo8krXz50T",
+      "connectionId": "c_rs5ta38sciqz5w31",
+      "mutations": []
+    }
+  ]
+}

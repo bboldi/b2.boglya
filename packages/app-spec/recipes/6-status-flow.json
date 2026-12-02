@@ -1,0 +1,85 @@
+{
+  "recipe": "status-flow",
+  "title": "Status flow",
+  "whenToUse": "A Record moves through a few named stages: to do, doing, done; ordered, shipped, delivered. The stage is a choice Field and the board has one column per option. Dragging a card writes the Field. The button moves a card one stage forward with one tap: an Action has no branches, so the next stage is chosen by an if expression in the step value, and the button is hidden on the last stage. Do not use it when \"done\" is the only stage that matters; that is \"Done once\". Column counts cover every matching visible Record, including unloaded pages. Add sum with a stored numeric Field when the Brief needs a pipeline total. If the same tasks are shown in a list or calendar, a swipe shortcut can reuse next_step: {\"swipe\":{\"start\":[{\"action\":\"next_step\",\"label\":\"Next step\"}]}}. Keep it reveal-and-tap because the next state depends on the current state. Only item 0 may use full:true, for an explicit unambiguous target; never use full:true on an Action containing trash. Swipe labels also appear in the visible row actions menu. Swipe is unavailable on the board itself.",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Tasks",
+    "description": "Household tasks moving from to do to done",
+    "icon": "list-checks",
+    "accentColor": "blue",
+    "entities": [
+      {
+        "key": "task",
+        "label": "Task",
+        "titleField": "title",
+        "assigneeField": "assignee",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "title", "label": "Title", "type": "text", "required": true },
+          { "key": "assignee", "label": "Assignee", "type": "person" },
+          { "key": "status", "label": "Status", "type": "choice", "required": true, "default": "todo", "options": [
+            { "key": "todo", "label": "To do", "color": "gray" },
+            { "key": "doing", "label": "Doing", "color": "blue" },
+            { "key": "done", "label": "Done", "color": "green" }
+          ] }
+        ],
+        "detail": { "fields": ["title", "assignee", { "field": "status", "emphasis": [{ "when": { "fn": "eq", "args": [{ "field": "status" }, { "value": "done" }] }, "use": "success" }] }] },
+        "actions": [
+          {
+            "key": "next_step",
+            "label": "Next step",
+            "steps": [
+              {
+                "update": "task",
+                "values": {
+                  "status": { "fn": "if", "args": [
+                    { "fn": "eq", "args": [{ "field": "status" }, { "value": "todo" }] },
+                    { "value": "doing" },
+                    { "value": "done" }
+                  ] }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "views": [
+      {
+        "key": "board",
+        "label": "Board",
+        "blocks": [
+          {
+            "type": "board",
+            "entity": "task",
+            "groupBy": "status",
+            "fields": ["assignee"],
+            "trailing": {
+              "control": "button",
+              "on": { "press": "next_step" },
+              "visibleWhen": { "fn": "ne", "args": [{ "field": "status" }, { "value": "done" }] }
+            },
+            "create": { "values": { "status": "todo" } }
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "The whole household, on one board.", "by": "agent" },
+      "daily": { "text": "I look at the board, start a task by moving it to Doing, and move it to Done when it is finished.", "by": "agent" },
+      "done": { "text": "A task is done when it is in the Done column. It can be dragged back.", "by": "agent" },
+      "numbers": { "text": "None.", "by": "agent" },
+      "sharing": { "text": "All tasks are shared.", "by": "agent" },
+      "elsewhere": { "text": "On a phone and on a tablet in the kitchen, daily.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Move a task one stage forward", "view": "board", "action": "next_step" },
+      { "text": "Drag a task to another stage", "view": "board", "field": "status" },
+      { "text": "Add a task", "view": "board", "create": "task" }
+    ]
+  }
+}

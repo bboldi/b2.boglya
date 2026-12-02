@@ -1,0 +1,441 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Maintenance",
+  "description": "Car and home: services, costs and what is due",
+  "icon": "wrench",
+  "accentColor": "blue",
+  "entities": [
+   {
+    "key": "asset",
+    "label": "Asset",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "kind",
+      "label": "Kind",
+      "type": "choice",
+      "default": "home",
+      "options": [
+       {
+        "key": "car",
+        "label": "Car",
+        "color": "blue"
+       },
+       {
+        "key": "home",
+        "label": "Home",
+        "color": "green"
+       },
+       {
+        "key": "appliance",
+        "label": "Appliance",
+        "color": "orange"
+       },
+       {
+        "key": "garden",
+        "label": "Garden",
+        "color": "teal"
+       }
+      ]
+     },
+     {
+      "key": "last",
+      "label": "Last service",
+      "type": "rollup",
+      "resultType": "date",
+      "expression": {
+       "agg": "max",
+       "from": "service",
+       "via": "asset",
+       "field": "done_on"
+      }
+     },
+     {
+      "key": "spent",
+      "label": "Spent this year",
+      "type": "rollup",
+      "resultType": "decimal",
+      "scale": 2,
+      "expression": {
+       "agg": "sum",
+       "from": "service",
+       "via": "asset",
+       "field": "cost",
+       "where": {
+        "field": "done_on",
+        "op": "eq",
+        "value": {
+         "relative": "thisYear"
+        }
+       }
+      }
+     },
+     {
+      "key": "open",
+      "label": "Open jobs",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "agg": "count",
+       "from": "service",
+       "via": "asset",
+       "where": {
+        "field": "done",
+        "op": "eq",
+        "value": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "key": "service",
+    "label": "Job",
+    "titleField": "what",
+    "fields": [
+     {
+      "key": "what",
+      "label": "What",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "asset",
+      "label": "Asset",
+      "type": "relation",
+      "target": "asset",
+      "required": true
+     },
+     {
+      "key": "due",
+      "label": "Due",
+      "type": "date",
+      "remind": {
+       "before": "P7D",
+       "unless": {
+        "field": "done",
+        "op": "eq",
+        "value": true
+       }
+      }
+     },
+     {
+      "key": "done",
+      "label": "Done",
+      "type": "boolean",
+      "default": false
+     },
+     {
+      "key": "done_on",
+      "label": "Done on",
+      "type": "date"
+     },
+     {
+      "key": "cost",
+      "label": "Cost",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": "EUR"
+     },
+     {
+      "key": "who",
+      "label": "Who",
+      "type": "person"
+     },
+     {
+      "key": "notes",
+      "label": "Notes",
+      "type": "longText"
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "due",
+    "label": "Due",
+    "variables": [
+     {
+      "name": "day",
+      "type": "day"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "calendar",
+      "entity": "service",
+      "dateField": "due",
+      "day": "day",
+      "leading": {
+       "control": "check",
+       "field": "done"
+      },
+      "supporting": [
+       "asset",
+       "who"
+      ],
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "done"
+        },
+        "use": "subdued"
+       },
+       {
+        "when": {
+         "fn": "lt",
+         "args": [
+          {
+           "field": "due"
+          },
+          {
+           "var": "today"
+          }
+         ]
+        },
+        "use": "danger"
+       }
+      ],
+      "create": true,
+      "mode": "agenda",
+      "agendaDays": 30
+     },
+     {
+      "type": "list",
+      "label": "Overdue",
+      "entity": "service",
+      "filter": {
+       "and": [
+        {
+         "field": "done",
+         "op": "eq",
+         "value": false
+        },
+        {
+         "field": "due",
+         "op": "lt",
+         "value": {
+          "relative": "today"
+         }
+        }
+       ]
+      },
+      "sort": [
+       {
+        "field": "due"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "field": "done"
+      },
+      "fields": [
+       "asset",
+       "due"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "assets",
+    "label": "Assets",
+    "blocks": [
+     {
+      "type": "cards",
+      "entity": "asset",
+      "fields": [
+       "kind",
+       "last",
+       "open"
+      ],
+      "trailing": "spent",
+      "create": true
+     },
+     {
+      "type": "list",
+      "entity": "asset",
+      "label": "Assets with open jobs",
+      "filter": {
+       "field": "open",
+       "op": "gt",
+       "value": 0
+      },
+      "sort": [
+       {
+        "field": "open",
+        "direction": "desc"
+       }
+      ],
+      "fields": [
+       "last",
+       "open"
+      ]
+     },
+     {
+      "type": "metric",
+      "entity": "asset",
+      "label": "Assets with open jobs",
+      "value": {
+       "agg": "count"
+      },
+      "filter": {
+       "field": "open",
+       "op": "gt",
+       "value": 0
+      }
+     }
+    ]
+   },
+   {
+    "key": "costs",
+    "label": "Costs",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Spent this year",
+      "entity": "service",
+      "filter": {
+       "field": "done_on",
+       "op": "eq",
+       "value": {
+        "relative": "thisYear"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "cost"
+      }
+     },
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Open jobs",
+      "entity": "service",
+      "filter": {
+       "field": "done",
+       "op": "eq",
+       "value": false
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "label": "By asset, this year",
+      "entity": "service",
+      "filter": {
+       "field": "done_on",
+       "op": "eq",
+       "value": {
+        "relative": "thisYear"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "cost"
+      },
+      "groupBy": {
+       "field": "asset"
+      }
+     },
+     {
+      "type": "table",
+      "entity": "service",
+      "fields": [
+       "what",
+       "asset",
+       "done_on",
+       "cost",
+       "who"
+      ],
+      "sort": [
+       {
+        "field": "done_on",
+        "direction": "desc"
+       }
+      ],
+      "refine": true
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "A household with one car, a house and a garden.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Plan a job with a due date (oil change, boiler service), tick it off when done with the date and cost.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A job is done when ticked; then it gets the date it was done on and its cost.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Spent per asset and this year, open jobs, last service per asset.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared in the household.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phone at the garage, laptop at home.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Plan a job for a day",
+    "view": "due",
+    "create": "service"
+   },
+   {
+    "text": "Tick off a job",
+    "view": "due",
+    "field": "done"
+   },
+   {
+    "text": "See the assets and when each was last serviced",
+    "view": "assets"
+   },
+   {
+    "text": "Add an asset",
+    "view": "assets",
+    "create": "asset"
+   },
+   {
+    "text": "Look at the year's costs",
+    "view": "costs"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "private-option",
+    "answer": "No: the household shares assets and jobs.",
+    "by": "agent"
+   },
+   {
+    "question": "tracked-per-person",
+    "answer": "shared",
+    "by": "agent"
+   }
+  ]
+ }
+}

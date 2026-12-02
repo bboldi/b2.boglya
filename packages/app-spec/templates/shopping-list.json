@@ -1,0 +1,79 @@
+{
+  "key": "shopping-list",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Shopping List",
+    "description": "Shared grocery list with a filter by store",
+    "icon": "shopping-cart",
+    "accentColor": "green",
+    "settings": [{ "key": "currency", "label": "Currency", "type": "text", "suggestions": ["EUR", "HUF", "USD", "GBP"], "default": "EUR" }],
+    "entities": [
+      {
+        "key": "item",
+        "label": "Item",
+        "description": "A product the household plans to buy",
+        "titleField": "name",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "name", "label": "Name", "type": "text", "required": true, "maxLength": 200 },
+          { "key": "quantity", "label": "Quantity", "type": "number", "min": 0, "default": 1 },
+          { "key": "store", "label": "Store", "description": "Left empty, the item can be bought in any store", "type": "choice", "options": [
+            { "key": "lidl", "label": "Lidl", "color": "blue" },
+            { "key": "aldi", "label": "Aldi", "color": "orange" }
+          ] },
+          { "key": "bought", "label": "Bought", "type": "boolean", "default": false },
+          { "key": "price", "label": "Price", "type": "decimal", "scale": 2, "min": "0", "currency": { "var": "app.currency" } }
+        ],
+        "detail": { "fields": ["name", "quantity", "store", "price", "bought"] },
+        "form": { "fields": ["name", "quantity", "store", "price"] },
+        "actions": [
+          {
+            "key": "clear_bought",
+            "label": "Clear bought items",
+            "description": "Moves every bought Item to Trash, so the list is short again for the next shopping trip",
+            "steps": [{ "trash": "item", "where": { "field": "bought", "op": "eq", "value": true } }]
+          }
+        ]
+      }
+    ],
+    "views": [
+      {
+        "key": "list",
+        "label": "List",
+        "variables": [{ "name": "store", "label": "Store", "type": "option", "entity": "item", "field": "store", "orEmpty": true }],
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "item",
+            "filter": { "field": "store", "op": "eq", "value": { "var": "view.store" } },
+            "sort": [{ "field": "bought" }, { "field": "store" }, { "field": "name" }],
+            "leading": { "control": "check", "field": "bought" },
+            "supporting": ["store"],
+            "trailing": "quantity",
+            "rowEmphasis": [{ "when": { "field": "bought" }, "use": "subdued" }],
+            "create": true,
+            "quickAdd": true
+          },
+          { "type": "control", "control": "button", "entity": "item", "label": "Clear bought items", "on": { "press": "clear_bought" } }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "Everyone in the household, on one shared list.", "by": "agent" },
+      "daily": { "text": "Add what is missing at home. In the shop, choose the store and tick each item off when it is in the basket. Clear the bought items afterwards.", "by": "agent" },
+      "done": { "text": "An item is done when it is bought. A tick can be taken back until the bought items are cleared.", "by": "agent" },
+      "numbers": { "text": "None.", "by": "agent" },
+      "sharing": { "text": "Everything is shared; nothing is private.", "by": "agent" },
+      "elsewhere": { "text": "On a phone, in the shop and at home.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Add an item to buy", "view": "list", "create": "item" },
+      { "text": "Tick an item off when it is in the basket", "view": "list", "field": "bought" },
+      { "text": "Clear the bought items after shopping", "view": "list", "action": "clear_bought" },
+      { "text": "See the items to buy in one store, with those for any store", "view": "list" }
+    ]
+  }
+}

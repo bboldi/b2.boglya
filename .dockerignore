@@ -1,0 +1,24 @@
+# Only source and build manifests belong in the build context.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!packages/
+!packages/**
+**/node_modules
+**/dist
+**/test
+**/test-results
+**/playwright-report
+**/.env*
+**/*.sqlite*
+**/*.db*
+**/*.pem
+**/*.key
+**/data
+**/backups
+**/.git
+**/.agents
+**/.codex
+**/HANDOFF*

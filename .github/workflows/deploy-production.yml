@@ -1,0 +1,56 @@
+name: Deploy production
+# A push to main deploys https://boglya.b2ss.com. The full local gate (scripts/gate.sh)
+# runs before anything reaches develop; here CI repeats typecheck and unit tests only.
+# Same VPS and deploy user as staging, so the STAGING_SSH_* secrets are reused.
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: production, cancel-in-progress: false }
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: { name: production, url: "https://boglya.b2ss.com" }
+    env:
+      TARGET: ${{ secrets.STAGING_SSH_USER }}@${{ secrets.STAGING_SSH_HOST }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          # Host public key (not secret), checked against an already-trusted known_hosts entry.
+          echo '[${{ secrets.STAGING_SSH_HOST }}]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILsBImXzX4fvudAz+LpXWBoylDzCRUQXHcThTpCuprQH' > ~/.ssh/known_hosts
+          printf 'Host *\n  Port 2222\n' > ~/.ssh/config   # the VPS listens for SSH on 2222
+      - run: |
+          docker build \
+            --build-arg BOGLYA_VERSION="$(node -p 'require("./packages/server/package.json").version')" \
+            --build-arg BOGLYA_COMMIT="$TAG" \
+            --label "git-sha=$TAG" -t "boglya:$TAG" .
+      # No registry: the image goes straight over SSH.
+      - run: docker save boglya:$TAG | gzip | ssh "$TARGET" 'gunzip | docker load'
+      - run: scp deploy/production/compose.yml "$TARGET":/opt/boglya/compose.yml
+      - name: Back up the running database before switching
+        run: |
+          ssh "$TARGET" 'cd /opt/boglya && if [ -n "$(docker compose ps -q --status running boglya)" ]; then docker compose exec -T boglya boglya backup >/dev/null && echo "pre-deploy backup taken"; else echo "nothing running yet; no backup"; fi'
+      - name: Keep the current image as boglya:previous, then switch
+        run: |
+          ssh "$TARGET" "docker image inspect boglya:production >/dev/null 2>&1 && docker tag boglya:production boglya:previous || true; docker tag boglya:$TAG boglya:production"
+      - name: Configure push (preserve existing keys)
+        run: ssh "$TARGET" 'python3 - /opt/boglya/.env boglya:production https://boglya.b2ss.com' < deploy/configure-push.py
+      - run: ssh "$TARGET" 'cd /opt/boglya && docker compose up -d --remove-orphans'
+      - name: Health check
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS https://boglya.b2ss.com/healthz >/dev/null &&
+              curl -fsS https://boglya.b2ss.com/.well-known/oauth-authorization-server >/dev/null && exit 0
+            sleep 3
+          done
+          echo "production did not come up; inspect logs privately (they may contain setup credentials)"
+          ssh "$TARGET" 'cd /opt/boglya && docker compose ps'
+          exit 1
+      # Untagged images only (the boglya:$TAG name is dropped; production and previous stay).
+      - run: ssh "$TARGET" "docker rmi boglya:$TAG >/dev/null; docker image prune -f >/dev/null"

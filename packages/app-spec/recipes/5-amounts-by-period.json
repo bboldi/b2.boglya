@@ -1,0 +1,89 @@
+{
+  "recipe": "amounts-by-period",
+  "title": "Amounts by period",
+  "whenToUse": "Records carry an amount and a date, and people want totals for a week, a month or a year: expenses, hours worked, kilometres run. A period View Variable with its stepper selects the period; every Block of the View filters its Records by it, so the metric, chart and totals table always show the same period. Both metrics compare with the period before that selection using offset: -1 on view.month, including historical selections. The table opts into one-Field editing for amount, category and date with editable: true on their references, while totals still cover the full query. The table declares totals: {amount: sum} over the full visible filtered query, with a compact summary on phones. Use a decimal Field for money. The metric and chart Blocks belong to slice 3 of the Runtime. Use a bar chart instead of a pie when amounts can be zero or negative (refunds). Time buckets fill missing count/sum with zero only between observations; other aggregates remain gaps. A compare filter replaces the entire Block filter and must repeat the same person and selection conditions.",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Expenses",
+    "description": "Household spending by month and category",
+    "icon": "wallet",
+    "accentColor": "purple",
+    "entities": [
+      {
+        "key": "expense",
+        "label": "Expense",
+        "titleField": "title",
+        "allowPrivate": true,
+        "fields": [
+          { "key": "title", "label": "What", "type": "text", "required": true },
+          { "key": "amount", "label": "Amount", "type": "decimal", "scale": 2, "min": "0", "currency": "EUR", "required": true },
+          { "key": "category", "label": "Category", "type": "choice", "default": "other", "options": [
+            { "key": "food", "label": "Food", "color": "green" },
+            { "key": "home", "label": "Home", "color": "blue" },
+            { "key": "transport", "label": "Transport", "color": "orange" },
+            { "key": "fun", "label": "Fun", "color": "pink" },
+            { "key": "other", "label": "Other", "color": "gray" }
+          ] },
+          { "key": "date", "label": "Date", "type": "date", "required": true, "defaultToday": true }
+        ]
+      }
+    ],
+    "views": [
+      {
+        "key": "overview",
+        "label": "Overview",
+        "variables": [{ "name": "month", "label": "Month", "type": "period", "unit": "month" }],
+        "blocks": [
+          {
+            "type": "metric", "width": "half", "label": "Total",
+            "entity": "expense",
+            "filter": { "field": "date", "op": "eq", "value": { "var": "view.month" } },
+            "value": { "agg": "sum", "field": "amount" },
+            "compare": { "label": "Previous period", "filter": { "field": "date", "op": "eq", "value": { "var": "view.month", "offset": -1 } } }
+          },
+          {
+            "type": "metric", "width": "half", "label": "Expenses",
+            "entity": "expense",
+            "filter": { "field": "date", "op": "eq", "value": { "var": "view.month" } },
+            "value": { "agg": "count" },
+            "compare": { "label": "Previous period", "filter": { "field": "date", "op": "eq", "value": { "var": "view.month", "offset": -1 } } }
+          },
+          {
+            "type": "chart", "chart": "pie", "label": "By category",
+            "entity": "expense",
+            "filter": { "field": "date", "op": "eq", "value": { "var": "view.month" } },
+            "value": { "agg": "sum", "field": "amount" },
+            "groupBy": { "field": "category" }
+          },
+          {
+            "type": "table",
+            "entity": "expense",
+            "totals": { "amount": "sum" },
+            "refine": true,
+            "filter": { "field": "date", "op": "eq", "value": { "var": "view.month" } },
+            "sort": [{ "field": "date", "direction": "desc" }],
+            "fields": [{ "field": "category", "editable": true }, { "field": "date", "editable": true }],
+            "trailing": { "field": "amount", "editable": true },
+            "create": true
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "A couple who both record what they spend.", "by": "agent" },
+      "daily": { "text": "After paying I add the expense with its amount and category. At the end of the month we look at the totals.", "by": "agent" },
+      "done": { "text": "Nothing is ticked off. An expense is recorded once and can be corrected or deleted.", "by": "agent" },
+      "numbers": { "text": "The selected month's total and number of expenses compared with the preceding month, and the split by category.", "by": "agent" },
+      "sharing": { "text": "Expenses are shared by default; one can be kept private, for a present.", "by": "agent" },
+      "elsewhere": { "text": "On a phone when paying, on a laptop at the end of the month.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Record an expense", "view": "overview", "create": "expense" },
+      { "text": "Correct an amount from the table", "view": "overview", "field": "amount" },
+      { "text": "Look at the month's total and the split by category", "view": "overview" }
+    ]
+  }
+}

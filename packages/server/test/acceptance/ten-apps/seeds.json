@@ -1,0 +1,1192 @@
+{
+  "01-family-budget": {
+    "records": {
+      "category": [
+        {
+          "key": "groceries",
+          "values": {
+            "name": "Groceries",
+            "limit": "600"
+          }
+        },
+        {
+          "key": "home",
+          "values": {
+            "name": "Home",
+            "limit": "250"
+          }
+        },
+        {
+          "key": "kids",
+          "values": {
+            "name": "Kids",
+            "limit": "150"
+          }
+        },
+        {
+          "key": "fun",
+          "values": {
+            "name": "Fun",
+            "limit": "100"
+          }
+        }
+      ],
+      "expense": [
+        {
+          "key": "lidl",
+          "values": {
+            "title": "Lidl",
+            "amount": "84.30",
+            "category": "@category:groceries",
+            "date": "{today}"
+          }
+        },
+        {
+          "key": "aldi",
+          "values": {
+            "title": "Aldi",
+            "amount": "41.15",
+            "category": "@category:groceries",
+            "date": "{today-2}"
+          }
+        },
+        {
+          "key": "market",
+          "values": {
+            "title": "Market",
+            "amount": "23.80",
+            "category": "@category:groceries",
+            "date": "{today-5}"
+          }
+        },
+        {
+          "key": "light-bulbs",
+          "values": {
+            "title": "Light bulbs",
+            "amount": "12.99",
+            "category": "@category:home",
+            "date": "{today-1}"
+          }
+        },
+        {
+          "key": "school-trip",
+          "values": {
+            "title": "School trip",
+            "amount": "35",
+            "category": "@category:kids",
+            "date": "{today-3}"
+          }
+        },
+        {
+          "key": "cinema",
+          "values": {
+            "title": "Cinema",
+            "amount": "38",
+            "category": "@category:fun",
+            "date": "{today-4}"
+          }
+        },
+        {
+          "key": "pizza-night",
+          "values": {
+            "title": "Pizza night",
+            "amount": "72.50",
+            "category": "@category:fun",
+            "date": "{today-6}"
+          }
+        },
+        {
+          "key": "paint",
+          "values": {
+            "title": "Paint",
+            "amount": "189.90",
+            "category": "@category:home",
+            "date": "{today-8}"
+          }
+        },
+        {
+          "key": "lidl-2",
+          "values": {
+            "title": "Lidl",
+            "amount": "96.10",
+            "category": "@category:groceries",
+            "date": "{today-33}"
+          }
+        },
+        {
+          "key": "swimming-course",
+          "values": {
+            "title": "Swimming course",
+            "amount": "80",
+            "category": "@category:kids",
+            "date": "{today-40}"
+          }
+        }
+      ]
+    }
+  },
+  "02-pantry": {
+    "records": {
+      "item": [
+        {
+          "key": "milk",
+          "values": {
+            "name": "Milk",
+            "place": "fridge",
+            "quantity": 1,
+            "minimum": 2,
+            "expires": "{today+3}",
+            "to_buy": true
+          }
+        },
+        {
+          "key": "eggs",
+          "values": {
+            "name": "Eggs",
+            "place": "fridge",
+            "quantity": 6,
+            "minimum": 6,
+            "expires": "{today+10}",
+            "to_buy": false
+          }
+        },
+        {
+          "key": "butter",
+          "values": {
+            "name": "Butter",
+            "place": "fridge",
+            "quantity": 0,
+            "minimum": 1,
+            "to_buy": true
+          }
+        },
+        {
+          "key": "frozen-peas",
+          "values": {
+            "name": "Frozen peas",
+            "place": "freezer",
+            "quantity": 2,
+            "minimum": 1,
+            "expires": "{today+90}",
+            "to_buy": false
+          }
+        },
+        {
+          "key": "pasta",
+          "values": {
+            "name": "Pasta",
+            "place": "pantry",
+            "quantity": 4,
+            "minimum": 2,
+            "expires": "{today+200}",
+            "to_buy": false
+          }
+        },
+        {
+          "key": "rice",
+          "values": {
+            "name": "Rice",
+            "place": "pantry",
+            "quantity": 1,
+            "minimum": 1,
+            "to_buy": false
+          }
+        },
+        {
+          "key": "tomato-sauce",
+          "values": {
+            "name": "Tomato sauce",
+            "place": "pantry",
+            "quantity": 2,
+            "minimum": 3,
+            "expires": "{today-2}",
+            "to_buy": false
+          }
+        },
+        {
+          "key": "toothpaste",
+          "values": {
+            "name": "Toothpaste",
+            "place": "bathroom",
+            "quantity": 1,
+            "minimum": 2,
+            "to_buy": true
+          }
+        },
+        {
+          "key": "yoghurt",
+          "values": {
+            "name": "Yoghurt",
+            "place": "fridge",
+            "quantity": 3,
+            "minimum": 2,
+            "expires": "{today+1}",
+            "to_buy": false
+          }
+        }
+      ]
+    }
+  },
+  "03-health": {
+    "records": {
+      "habit": [
+        {
+          "key": "walk-10k-steps",
+          "values": {
+            "name": "Walk 10k steps",
+            "target": 5,
+            "active": true
+          }
+        },
+        {
+          "key": "no-sugar",
+          "values": {
+            "name": "No sugar",
+            "target": 7,
+            "active": true
+          }
+        },
+        {
+          "key": "read-20-minutes",
+          "values": {
+            "name": "Read 20 minutes",
+            "target": 4,
+            "active": true
+          }
+        }
+      ],
+      "workout": [
+        {
+          "key": "run",
+          "values": {
+            "kind": "run",
+            "minutes": 35,
+            "day": "{today}"
+          }
+        },
+        {
+          "key": "gym",
+          "values": {
+            "kind": "gym",
+            "minutes": 60,
+            "day": "{today-2}"
+          }
+        },
+        {
+          "key": "yoga",
+          "values": {
+            "kind": "yoga",
+            "minutes": 30,
+            "day": "{today-3}"
+          }
+        },
+        {
+          "key": "run-2",
+          "values": {
+            "kind": "run",
+            "minutes": 40,
+            "day": "{today-5}"
+          }
+        },
+        {
+          "key": "swim",
+          "values": {
+            "kind": "swim",
+            "minutes": 45,
+            "day": "{today-8}"
+          }
+        },
+        {
+          "key": "bike",
+          "values": {
+            "kind": "bike",
+            "minutes": 90,
+            "day": "{today-12}"
+          }
+        },
+        {
+          "key": "run-3",
+          "values": {
+            "kind": "run",
+            "minutes": 30,
+            "day": "{today-15}"
+          }
+        }
+      ],
+      "weight": [
+        {
+          "key": "today-0",
+          "values": {
+            "day": "{today-0}",
+            "kg": "81.4"
+          }
+        },
+        {
+          "key": "today-7",
+          "values": {
+            "day": "{today-7}",
+            "kg": "81.9"
+          }
+        },
+        {
+          "key": "today-14",
+          "values": {
+            "day": "{today-14}",
+            "kg": "82.3"
+          }
+        },
+        {
+          "key": "today-21",
+          "values": {
+            "day": "{today-21}",
+            "kg": "82.8"
+          }
+        },
+        {
+          "key": "today-28",
+          "values": {
+            "day": "{today-28}",
+            "kg": "83.0"
+          }
+        },
+        {
+          "key": "today-35",
+          "values": {
+            "day": "{today-35}",
+            "kg": "83.6"
+          }
+        }
+      ]
+    },
+    "actions": [
+      {
+        "entity": "habit",
+        "key": "walk-10k-steps",
+        "action": "log_day",
+        "context": {
+          "day": "{today}"
+        }
+      },
+      {
+        "entity": "habit",
+        "key": "walk-10k-steps",
+        "action": "log_day",
+        "context": {
+          "day": "{today-1}"
+        }
+      },
+      {
+        "entity": "habit",
+        "key": "walk-10k-steps",
+        "action": "log_day",
+        "context": {
+          "day": "{today-2}"
+        }
+      },
+      {
+        "entity": "habit",
+        "key": "no-sugar",
+        "action": "log_day",
+        "context": {
+          "day": "{today-1}"
+        }
+      },
+      {
+        "entity": "habit",
+        "key": "read-20-minutes",
+        "action": "log_day",
+        "context": {
+          "day": "{today}"
+        }
+      }
+    ]
+  },
+  "04-reading": {
+    "records": {
+      "book": [
+        {
+          "key": "the-remains-of-the-day",
+          "values": {
+            "title": "The Remains of the Day",
+            "author": "Kazuo Ishiguro",
+            "status": "done",
+            "genre": "novel",
+            "pages": 258,
+            "rating": 5,
+            "finished": "{today-20}"
+          }
+        },
+        {
+          "key": "project-hail-mary",
+          "values": {
+            "title": "Project Hail Mary",
+            "author": "Andy Weir",
+            "status": "done",
+            "genre": "scifi",
+            "pages": 476,
+            "rating": 4,
+            "finished": "{today-50}"
+          }
+        },
+        {
+          "key": "the-silent-patient",
+          "values": {
+            "title": "The Silent Patient",
+            "author": "Alex Michaelides",
+            "status": "done",
+            "genre": "crime",
+            "pages": 336,
+            "rating": 3,
+            "finished": "{today-80}"
+          }
+        },
+        {
+          "key": "sapiens",
+          "values": {
+            "title": "Sapiens",
+            "author": "Yuval Noah Harari",
+            "status": "reading",
+            "genre": "history",
+            "pages": 443
+          }
+        },
+        {
+          "key": "dune",
+          "values": {
+            "title": "Dune",
+            "author": "Frank Herbert",
+            "status": "want",
+            "genre": "scifi",
+            "pages": 688
+          }
+        },
+        {
+          "key": "matilda",
+          "values": {
+            "title": "Matilda",
+            "author": "Roald Dahl",
+            "status": "done",
+            "genre": "kids",
+            "pages": 240,
+            "rating": 5,
+            "finished": "{today-5}"
+          }
+        },
+        {
+          "key": "a-brief-history-of-time",
+          "values": {
+            "title": "A Brief History of Time",
+            "author": "Stephen Hawking",
+            "status": "dropped",
+            "genre": "science",
+            "pages": 212
+          }
+        },
+        {
+          "key": "the-name-of-the-rose",
+          "values": {
+            "title": "The Name of the Rose",
+            "author": "Umberto Eco",
+            "status": "want",
+            "genre": "novel",
+            "pages": 536
+          }
+        }
+      ]
+    }
+  },
+  "05-maintenance": {
+    "records": {
+      "asset": [
+        {
+          "key": "skoda-octavia",
+          "values": {
+            "name": "Skoda Octavia",
+            "kind": "car"
+          }
+        },
+        {
+          "key": "gas-boiler",
+          "values": {
+            "name": "Gas boiler",
+            "kind": "home"
+          }
+        },
+        {
+          "key": "washing-machine",
+          "values": {
+            "name": "Washing machine",
+            "kind": "appliance"
+          }
+        },
+        {
+          "key": "lawn-mower",
+          "values": {
+            "name": "Lawn mower",
+            "kind": "garden"
+          }
+        }
+      ],
+      "service": [
+        {
+          "key": "oil-change",
+          "values": {
+            "what": "Oil change",
+            "asset": "@asset:skoda-octavia",
+            "due": "{today-60}",
+            "done": true,
+            "done_on": "{today-58}",
+            "cost": "89"
+          }
+        },
+        {
+          "key": "winter-tyres",
+          "values": {
+            "what": "Winter tyres",
+            "asset": "@asset:skoda-octavia",
+            "due": "{today+4}",
+            "done": false
+          }
+        },
+        {
+          "key": "yearly-boiler-service",
+          "values": {
+            "what": "Yearly boiler service",
+            "asset": "@asset:gas-boiler",
+            "due": "{today+20}",
+            "done": false
+          }
+        },
+        {
+          "key": "descale",
+          "values": {
+            "what": "Descale",
+            "asset": "@asset:washing-machine",
+            "due": "{today-3}",
+            "done": false
+          }
+        },
+        {
+          "key": "blade-sharpening",
+          "values": {
+            "what": "Blade sharpening",
+            "asset": "@asset:lawn-mower",
+            "due": "{today-100}",
+            "done": true,
+            "done_on": "{today-95}",
+            "cost": "25"
+          }
+        },
+        {
+          "key": "inspection",
+          "values": {
+            "what": "Inspection",
+            "asset": "@asset:skoda-octavia",
+            "due": "{today-200}",
+            "done": true,
+            "done_on": "{today-198}",
+            "cost": "320"
+          }
+        }
+      ]
+    }
+  },
+  "06-crm": {
+    "records": {
+      "client": [
+        {
+          "key": "kave-bar",
+          "values": {
+            "name": "Kávé Bár",
+            "contact": "Anna",
+            "email": "anna@kave.example",
+            "phone": "+36 (30) 123-4567"
+          }
+        },
+        {
+          "key": "northwind",
+          "values": {
+            "name": "Northwind",
+            "contact": "Tom",
+            "email": "tom@northwind.example",
+            "phone": "+44 20 7946 0958"
+          }
+        },
+        {
+          "key": "varosi-muzeum",
+          "values": {
+            "name": "Városi Múzeum",
+            "contact": "Dr. Kiss",
+            "email": "kiss@muzeum.example",
+            "phone": "+36 1 234-5678"
+          }
+        }
+      ],
+      "deal": [
+        {
+          "key": "new-logo",
+          "values": {
+            "title": "New logo",
+            "client": "@client:kave-bar",
+            "stage": "won",
+            "value": "1200",
+            "close": "{today-10}"
+          }
+        },
+        {
+          "key": "menu-design",
+          "values": {
+            "title": "Menu design",
+            "client": "@client:kave-bar",
+            "stage": "proposal",
+            "value": "800",
+            "close": "{today+20}",
+            "follow_up": "{today}"
+          }
+        },
+        {
+          "key": "website",
+          "values": {
+            "title": "Website",
+            "client": "@client:northwind",
+            "stage": "negotiation",
+            "value": "6500",
+            "close": "{today+30}",
+            "follow_up": "{today+2}"
+          }
+        },
+        {
+          "key": "exhibition-posters",
+          "values": {
+            "title": "Exhibition posters",
+            "client": "@client:varosi-muzeum",
+            "stage": "lead",
+            "value": "2400",
+            "follow_up": "{today+1}"
+          }
+        },
+        {
+          "key": "annual-report",
+          "values": {
+            "title": "Annual report",
+            "client": "@client:northwind",
+            "stage": "lost",
+            "value": "3000",
+            "close": "{today-40}"
+          }
+        }
+      ],
+      "invoice": [
+        {
+          "key": "2026-031",
+          "values": {
+            "number": "2026-031",
+            "client": "@client:kave-bar",
+            "amount": "1200",
+            "issued": "{today-9}",
+            "due": "{today+5}",
+            "paid": false
+          }
+        },
+        {
+          "key": "2026-028",
+          "values": {
+            "number": "2026-028",
+            "client": "@client:northwind",
+            "amount": "1500",
+            "issued": "{today-40}",
+            "due": "{today-10}",
+            "paid": false
+          }
+        },
+        {
+          "key": "2026-020",
+          "values": {
+            "number": "2026-020",
+            "client": "@client:varosi-muzeum",
+            "amount": "900",
+            "issued": "{today-70}",
+            "due": "{today-40}",
+            "paid": true
+          }
+        }
+      ]
+    }
+  },
+  "07-event": {
+    "records": {
+      "event": [
+        {
+          "key": "lili-s-7th-birthday",
+          "values": {
+            "name": "Lili's 7th birthday",
+            "on": "{today+12}",
+            "budget": "250"
+          }
+        },
+        {
+          "key": "garden-party",
+          "values": {
+            "name": "Garden party",
+            "on": "{today+60}",
+            "budget": "600"
+          }
+        }
+      ],
+      "guest": [
+        {
+          "key": "grandma",
+          "values": {
+            "name": "Grandma",
+            "event": "@event:lili-s-7th-birthday",
+            "rsvp": "yes",
+            "extra": 1
+          }
+        },
+        {
+          "key": "bence",
+          "values": {
+            "name": "Bence",
+            "event": "@event:lili-s-7th-birthday",
+            "rsvp": "yes",
+            "extra": 2
+          }
+        },
+        {
+          "key": "zoe",
+          "values": {
+            "name": "Zoé",
+            "event": "@event:lili-s-7th-birthday",
+            "rsvp": "maybe",
+            "extra": 0
+          }
+        },
+        {
+          "key": "mark",
+          "values": {
+            "name": "Márk",
+            "event": "@event:lili-s-7th-birthday",
+            "rsvp": "invited",
+            "extra": 0
+          }
+        },
+        {
+          "key": "aunt-eva",
+          "values": {
+            "name": "Aunt Éva",
+            "event": "@event:lili-s-7th-birthday",
+            "rsvp": "no",
+            "extra": 0
+          }
+        }
+      ],
+      "task": [
+        {
+          "key": "order-the-cake",
+          "values": {
+            "title": "Order the cake",
+            "event": "@event:lili-s-7th-birthday",
+            "due": "{today+5}",
+            "done": false
+          }
+        },
+        {
+          "key": "send-invitations",
+          "values": {
+            "title": "Send invitations",
+            "event": "@event:lili-s-7th-birthday",
+            "due": "{today-3}",
+            "done": true
+          }
+        },
+        {
+          "key": "buy-balloons",
+          "values": {
+            "title": "Buy balloons",
+            "event": "@event:lili-s-7th-birthday",
+            "due": "{today+10}",
+            "done": false
+          }
+        }
+      ],
+      "cost": [
+        {
+          "key": "cake-deposit",
+          "values": {
+            "title": "Cake deposit",
+            "event": "@event:lili-s-7th-birthday",
+            "amount": "30",
+            "kind": "food"
+          }
+        },
+        {
+          "key": "decorations",
+          "values": {
+            "title": "Decorations",
+            "event": "@event:lili-s-7th-birthday",
+            "amount": "22.50",
+            "kind": "decor"
+          }
+        },
+        {
+          "key": "juice",
+          "values": {
+            "title": "Juice",
+            "event": "@event:lili-s-7th-birthday",
+            "amount": "14",
+            "kind": "drinks"
+          }
+        }
+      ]
+    }
+  },
+  "08-chores": {
+    "records": {
+      "kid": [
+        {
+          "key": "lili",
+          "values": {
+            "name": "Lili",
+            "rate": "0.20"
+          }
+        },
+        {
+          "key": "bence",
+          "values": {
+            "name": "Bence",
+            "rate": "0.30"
+          }
+        },
+        {
+          "key": "zoe",
+          "values": {
+            "name": "Zoé",
+            "rate": "0.50"
+          }
+        }
+      ],
+      "chore": [
+        {
+          "key": "make-the-bed",
+          "values": {
+            "name": "Make the bed",
+            "kid": "@kid:lili",
+            "points": 1
+          }
+        },
+        {
+          "key": "feed-the-cat",
+          "values": {
+            "name": "Feed the cat",
+            "kid": "@kid:lili",
+            "points": 2
+          }
+        },
+        {
+          "key": "empty-the-dishwasher",
+          "values": {
+            "name": "Empty the dishwasher",
+            "kid": "@kid:bence",
+            "points": 3
+          }
+        },
+        {
+          "key": "take-out-the-bins",
+          "values": {
+            "name": "Take out the bins",
+            "kid": "@kid:bence",
+            "points": 2
+          }
+        },
+        {
+          "key": "vacuum",
+          "values": {
+            "name": "Vacuum",
+            "kid": "@kid:zoe",
+            "points": 4
+          }
+        },
+        {
+          "key": "walk-the-dog",
+          "values": {
+            "name": "Walk the dog",
+            "kid": "@kid:zoe",
+            "points": 3
+          }
+        }
+      ]
+    },
+    "actions": [
+      {
+        "entity": "chore",
+        "key": "make-the-bed",
+        "action": "did",
+        "context": {
+          "day": "{today}"
+        }
+      },
+      {
+        "entity": "chore",
+        "key": "make-the-bed",
+        "action": "did",
+        "context": {
+          "day": "{today-1}"
+        }
+      },
+      {
+        "entity": "chore",
+        "key": "feed-the-cat",
+        "action": "did",
+        "context": {
+          "day": "{today-1}"
+        }
+      },
+      {
+        "entity": "chore",
+        "key": "empty-the-dishwasher",
+        "action": "did",
+        "context": {
+          "day": "{today}"
+        }
+      },
+      {
+        "entity": "chore",
+        "key": "vacuum",
+        "action": "did",
+        "context": {
+          "day": "{today-2}"
+        }
+      },
+      {
+        "entity": "chore",
+        "key": "walk-the-dog",
+        "action": "did",
+        "context": {
+          "day": "{today}"
+        }
+      },
+      {
+        "entity": "chore",
+        "key": "walk-the-dog",
+        "action": "did",
+        "context": {
+          "day": "{today-1}"
+        }
+      }
+    ]
+  },
+  "09-plants": {
+    "records": {
+      "plant": [
+        {
+          "key": "monstera",
+          "values": {
+            "name": "Monstera",
+            "room": "living",
+            "every": 7
+          }
+        },
+        {
+          "key": "basil",
+          "values": {
+            "name": "Basil",
+            "room": "kitchen",
+            "every": 2
+          }
+        },
+        {
+          "key": "fern",
+          "values": {
+            "name": "Fern",
+            "room": "bedroom",
+            "every": 4
+          }
+        },
+        {
+          "key": "cactus",
+          "values": {
+            "name": "Cactus",
+            "room": "balcony",
+            "every": 21
+          }
+        },
+        {
+          "key": "pothos",
+          "values": {
+            "name": "Pothos",
+            "room": "living",
+            "every": 6
+          }
+        }
+      ]
+    },
+    "actions": [
+      {
+        "entity": "plant",
+        "key": "monstera",
+        "action": "water",
+        "context": {
+          "day": "{today-8}"
+        }
+      },
+      {
+        "entity": "plant",
+        "key": "basil",
+        "action": "water",
+        "context": {
+          "day": "{today-1}"
+        }
+      },
+      {
+        "entity": "plant",
+        "key": "fern",
+        "action": "water",
+        "context": {
+          "day": "{today-2}"
+        }
+      },
+      {
+        "entity": "plant",
+        "key": "cactus",
+        "action": "water",
+        "context": {
+          "day": "{today-10}"
+        }
+      },
+      {
+        "entity": "plant",
+        "key": "basil",
+        "action": "water",
+        "context": {
+          "day": "{today-3}"
+        }
+      },
+      {
+        "entity": "plant",
+        "key": "monstera",
+        "action": "water",
+        "context": {
+          "day": "{today-15}"
+        }
+      }
+    ]
+  },
+  "10-trip": {
+    "records": {
+      "trip": [
+        {
+          "key": "vienna-weekend",
+          "values": {
+            "name": "Vienna weekend",
+            "start": "{today+1}",
+            "end": "{today+3}"
+          }
+        },
+        {
+          "key": "lake-balaton",
+          "values": {
+            "name": "Lake Balaton",
+            "start": "{today+40}",
+            "end": "{today+47}"
+          }
+        }
+      ],
+      "plan": [
+        {
+          "key": "train-to-vienna",
+          "values": {
+            "title": "Train to Vienna",
+            "trip": "@trip:vienna-weekend",
+            "at": "{now+26h}",
+            "kind": "travel",
+            "booked": true
+          }
+        },
+        {
+          "key": "hotel-check-in",
+          "values": {
+            "title": "Hotel check-in",
+            "trip": "@trip:vienna-weekend",
+            "at": "{now+30h}",
+            "kind": "stay",
+            "booked": true
+          }
+        },
+        {
+          "key": "belvedere",
+          "values": {
+            "title": "Belvedere",
+            "trip": "@trip:vienna-weekend",
+            "at": "{now+44h}",
+            "kind": "sight",
+            "booked": false
+          }
+        },
+        {
+          "key": "dinner-at-figlmuller",
+          "values": {
+            "title": "Dinner at Figlmüller",
+            "trip": "@trip:vienna-weekend",
+            "at": "{now+52h}",
+            "kind": "food",
+            "booked": false
+          }
+        }
+      ],
+      "pack": [
+        {
+          "key": "passport",
+          "values": {
+            "item": "Passport",
+            "trip": "@trip:vienna-weekend",
+            "packed": true
+          }
+        },
+        {
+          "key": "charger",
+          "values": {
+            "item": "Charger",
+            "trip": "@trip:vienna-weekend",
+            "packed": false
+          }
+        },
+        {
+          "key": "umbrella",
+          "values": {
+            "item": "Umbrella",
+            "trip": "@trip:vienna-weekend",
+            "packed": false
+          }
+        },
+        {
+          "key": "train-tickets",
+          "values": {
+            "item": "Train tickets",
+            "trip": "@trip:vienna-weekend",
+            "packed": true
+          }
+        }
+      ],
+      "expense": [
+        {
+          "key": "train-tickets",
+          "values": {
+            "title": "Train tickets",
+            "trip": "@trip:vienna-weekend",
+            "amount": "117.60",
+            "day": "{today}"
+          }
+        },
+        {
+          "key": "hotel-deposit",
+          "values": {
+            "title": "Hotel deposit",
+            "trip": "@trip:vienna-weekend",
+            "amount": "90",
+            "day": "{today}"
+          }
+        }
+      ]
+    }
+  }
+}

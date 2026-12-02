@@ -1,0 +1,33 @@
+{
+  "name": "@boglya/app-spec",
+  "version": "1.0.0-research.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./icons": "./src/iconSvg.ts",
+    "./display": "./src/display.ts",
+    "./record-expressions": "./src/recordExpressions.ts",
+    "./formats": "./src/formats.ts",
+    "./dates": "./src/dates.ts",
+    "./recurrence": "./src/recurrence.ts",
+    "./settings": "./src/settings.ts",
+    "./types": "./src/types.ts",
+    "./schema.json": "./schema/app-spec.schema.json",
+    "./brief.schema.json": "./schema/brief.schema.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@date-fns/tz": "1.5.0",
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

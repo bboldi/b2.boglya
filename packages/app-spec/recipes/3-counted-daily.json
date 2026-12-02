@@ -1,0 +1,108 @@
+{
+  "recipe": "counted-daily",
+  "title": "Counted daily",
+  "whenToUse": "Something is done several times a day towards a daily target: glasses of water, pages read, push-ups. Each tap on the counter creates a log Record with an amount, and the counter shows the sum of the amounts for the selected day. Taking one back moves the person's most recently created log Record of that day to Trash: \"pick\": \"latest\" chooses one of the Records the \"where\" matches. Change the amount in the Actions to count in larger steps. If one tick a day is enough, use \"Tracked daily\".",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Water",
+    "description": "Glasses of water per day against a target",
+    "icon": "glass-water",
+    "accentColor": "blue",
+    "entities": [
+      {
+        "key": "drink",
+        "label": "Drink",
+        "titleField": "name",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "name", "label": "Name", "type": "text", "required": true },
+          { "key": "target", "label": "Daily target", "type": "number", "integer": true, "min": 1, "default": 8, "unit": "glasses" }
+        ],
+        "actions": [
+          {
+            "key": "add_one",
+            "label": "One more",
+            "needs": [{ "name": "day", "type": "day" }],
+            "steps": [
+              { "create": "intake", "values": { "drink": { "this": "$id" }, "day": { "var": "view.day" }, "amount": { "value": 1 } } }
+            ]
+          },
+          {
+            "key": "remove_one",
+            "label": "One less",
+            "needs": [{ "name": "day", "type": "day" }],
+            "steps": [
+              {
+                "trash": "intake",
+                "where": { "and": [
+                  { "field": "drink", "op": "eq", "value": { "this": "$id" } },
+                  { "field": "day", "op": "eq", "value": { "var": "view.day" } },
+                  { "field": "$createdBy", "op": "eq", "value": { "currentPerson": true } }
+                ] },
+                "pick": "latest"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "intake",
+        "label": "Intake",
+        "description": "One change of the day's count, by one person",
+        "titleField": "day",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "drink", "label": "Drink", "type": "relation", "target": "drink", "required": true },
+          { "key": "day", "label": "Day", "type": "date", "required": true, "defaultToday": true },
+          { "key": "amount", "label": "Amount", "type": "number", "unit": "glasses", "integer": true, "required": true, "default": 1 }
+        ]
+      }
+    ],
+    "views": [
+      {
+        "key": "today",
+        "label": "Today",
+        "variables": [{ "name": "day", "label": "Day", "type": "day", "selector": "strip", "max": "today" }],
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "drink",
+            "trailing": {
+              "control": "counter",
+              "label": "Glasses",
+              "state": {
+                "agg": "sum", "from": "intake", "via": "drink", "field": "amount",
+                "where": { "and": [
+                  { "field": "day", "op": "eq", "value": { "var": "view.day" } },
+                  { "field": "$createdBy", "op": "eq", "value": { "currentPerson": true } }
+                ] }
+              },
+              "target": { "field": "target" },
+              "on": { "increment": "add_one", "decrement": "remove_one" }
+            },
+            "create": true
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "Each person counts for themselves in one shared App.", "by": "agent" },
+      "daily": { "text": "After every glass I tap plus on the counter. In the evening I see how close I got.", "by": "agent" },
+      "done": { "text": "The day is done when the count reaches the daily target. A tap can be taken back with minus.", "by": "agent" },
+      "numbers": { "text": "Today's count next to the daily target.", "by": "agent" },
+      "sharing": { "text": "The list of drinks is shared; the counts are per person.", "by": "agent" },
+      "elsewhere": { "text": "On a phone, many times a day.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Count one more glass", "view": "today", "action": "add_one" },
+      { "text": "Take one back", "view": "today", "action": "remove_one" },
+      { "text": "Add something else to count", "view": "today", "create": "drink" }
+    ],
+    "decisions": [
+      { "question": "empty-numbers", "answer": "The counter with its target is the number; no separate metric is needed.", "by": "agent" }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+# Lives at /opt/boglya-staging/compose.yml on the VPS; the deploy workflow copies it there.
+# Secrets (BETTER_AUTH_SECRET) are in /opt/boglya-staging/.env, which never leaves the VPS.
+services:
+  boglya:
+    image: boglya-staging:latest
+    restart: unless-stopped
+    stop_grace_period: 1m
+    ports: ["127.0.0.1:3100:3000"]   # host Caddy: reverse_proxy 127.0.0.1:3100
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://boglya-staging.b2ss.com
+    volumes: [data:/data]
+volumes:
+  data:

@@ -1,0 +1,536 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Party Planner",
+  "description": "Guests, tasks and costs for our events",
+  "icon": "gift",
+  "accentColor": "pink",
+  "entities": [
+   {
+    "key": "event",
+    "label": "Event",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Event",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "on",
+      "label": "Date",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "budget",
+      "label": "Budget",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": "EUR"
+     },
+     {
+      "key": "coming",
+      "label": "Coming",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "fn": "add",
+       "args": [
+        {
+         "agg": "count",
+         "from": "guest",
+         "via": "event",
+         "where": {
+          "field": "rsvp",
+          "op": "eq",
+          "value": "yes"
+         }
+        },
+        {
+         "agg": "sum",
+         "from": "guest",
+         "via": "event",
+         "field": "extra",
+         "where": {
+          "field": "rsvp",
+          "op": "eq",
+          "value": "yes"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "key": "spent",
+      "label": "Spent",
+      "type": "rollup",
+      "resultType": "decimal",
+      "scale": 2,
+      "expression": {
+       "agg": "sum",
+       "from": "cost",
+       "via": "event",
+       "field": "amount"
+      }
+     },
+     {
+      "key": "todo",
+      "label": "Tasks left",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "agg": "count",
+       "from": "task",
+       "via": "event",
+       "where": {
+        "field": "done",
+        "op": "eq",
+        "value": false
+       }
+      }
+     }
+    ],
+    "allowPrivate": false
+   },
+   {
+    "key": "guest",
+    "label": "Guest",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "event",
+      "label": "Event",
+      "type": "relation",
+      "target": "event",
+      "required": true
+     },
+     {
+      "key": "rsvp",
+      "label": "Answer",
+      "type": "choice",
+      "default": "invited",
+      "options": [
+       {
+        "key": "invited",
+        "label": "Invited",
+        "color": "gray"
+       },
+       {
+        "key": "yes",
+        "label": "Coming",
+        "color": "green"
+       },
+       {
+        "key": "maybe",
+        "label": "Maybe",
+        "color": "yellow"
+       },
+       {
+        "key": "no",
+        "label": "Not coming",
+        "color": "red"
+       }
+      ]
+     },
+     {
+      "key": "extra",
+      "label": "Plus ones",
+      "type": "number",
+      "integer": true,
+      "min": 0,
+      "default": 0
+     },
+     {
+      "key": "diet",
+      "label": "Diet",
+      "type": "text"
+     }
+    ],
+    "allowPrivate": false
+   },
+   {
+    "key": "task",
+    "label": "Task",
+    "titleField": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "Task",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "event",
+      "label": "Event",
+      "type": "relation",
+      "target": "event",
+      "required": true
+     },
+     {
+      "key": "due",
+      "label": "Due",
+      "type": "date",
+      "remind": {
+       "before": "P1D",
+       "unless": {
+        "field": "done",
+        "op": "eq",
+        "value": true
+       }
+      }
+     },
+     {
+      "key": "who",
+      "label": "Who",
+      "type": "person"
+     },
+     {
+      "key": "done",
+      "label": "Done",
+      "type": "boolean",
+      "default": false
+     }
+    ],
+    "allowPrivate": false
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "titleField": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "What",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "event",
+      "label": "Event",
+      "type": "relation",
+      "target": "event",
+      "required": true
+     },
+     {
+      "key": "amount",
+      "label": "Amount",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": "EUR",
+      "required": true
+     },
+     {
+      "key": "kind",
+      "label": "Kind",
+      "type": "choice",
+      "options": [
+       {
+        "key": "food",
+        "label": "Food",
+        "color": "green"
+       },
+       {
+        "key": "drinks",
+        "label": "Drinks",
+        "color": "blue"
+       },
+       {
+        "key": "venue",
+        "label": "Venue",
+        "color": "purple"
+       },
+       {
+        "key": "decor",
+        "label": "Decoration",
+        "color": "pink"
+       },
+       {
+        "key": "other",
+        "label": "Other",
+        "color": "gray"
+       }
+      ]
+     }
+    ],
+    "allowPrivate": false
+   }
+  ],
+  "views": [
+   {
+    "key": "events",
+    "label": "Events",
+    "variables": [
+     {
+      "name": "event",
+      "type": "record",
+      "entity": "event",
+      "selectFirst": true
+     }
+    ],
+    "blocks": [
+     {
+      "type": "cards",
+      "entity": "event",
+      "select": "event",
+      "sort": [
+       {
+        "field": "on"
+       }
+      ],
+      "fields": [
+       "on",
+       "coming",
+       "todo"
+      ],
+      "supporting": [
+       {
+        "control": "progress",
+        "state": {
+         "field": "spent"
+        },
+        "target": {
+         "field": "budget"
+        }
+       }
+      ],
+      "create": {
+       "values": {},
+       "primary": true
+      }
+     },
+     {
+      "type": "board",
+      "label": "Guests",
+      "entity": "guest",
+      "groupBy": "rsvp",
+      "filter": {
+       "field": "event",
+       "op": "eq",
+       "value": {
+        "var": "view.event"
+       }
+      },
+      "fields": [
+       "extra",
+       "diet"
+      ],
+      "create": {
+       "values": {
+        "event": {
+         "var": "view.event"
+        }
+       },
+       "label": "Add guest"
+      },
+      "quickAdd": true
+     },
+     {
+      "type": "list",
+      "label": "Tasks",
+      "entity": "task",
+      "filter": {
+       "field": "event",
+       "op": "eq",
+       "value": {
+        "var": "view.event"
+       }
+      },
+      "sort": [
+       {
+        "field": "done"
+       },
+       {
+        "field": "due"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "field": "done"
+      },
+      "fields": [
+       "due",
+       "who"
+      ],
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "done"
+        },
+        "use": "subdued"
+       }
+      ],
+      "create": {
+       "values": {
+        "event": {
+         "var": "view.event"
+        }
+       },
+       "label": "Add task"
+      },
+      "quickAdd": true
+     }
+    ]
+   },
+   {
+    "key": "money",
+    "label": "Money",
+    "variables": [
+     {
+      "name": "event",
+      "type": "record",
+      "entity": "event",
+      "selectFirst": true
+     }
+    ],
+    "blocks": [
+     {
+      "type": "list",
+      "entity": "event",
+      "select": "event",
+      "fields": [
+       "on",
+       "budget"
+      ],
+      "trailing": "spent",
+      "sort": [
+       {
+        "field": "on"
+       }
+      ]
+     },
+     {
+      "type": "chart",
+      "chart": "pie",
+      "label": "Costs by kind",
+      "entity": "cost",
+      "filter": {
+       "field": "event",
+       "op": "eq",
+       "value": {
+        "var": "view.event"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "groupBy": {
+       "field": "kind"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "cost",
+      "filter": {
+       "field": "event",
+       "op": "eq",
+       "value": {
+        "var": "view.event"
+       }
+      },
+      "fields": [
+       "kind"
+      ],
+      "trailing": "amount",
+      "create": {
+       "values": {
+        "event": {
+         "var": "view.event"
+        }
+       },
+       "label": "Add cost"
+      }
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "A family that plans birthdays and a yearly garden party.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Create the event, invite guests and record their answers, split the tasks, write down what was spent.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A task is ticked when done; a guest's answer moves on the board.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Head count with plus ones, tasks left, spent against the budget, costs by kind.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared in the family.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phone, sometimes a tablet on party day.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Create an event",
+    "view": "events",
+    "create": "event"
+   },
+   {
+    "text": "Record a guest's answer",
+    "view": "events",
+    "field": "rsvp"
+   },
+   {
+    "text": "Add a guest",
+    "view": "events",
+    "create": "guest"
+   },
+   {
+    "text": "Tick off a task",
+    "view": "events",
+    "field": "done"
+   },
+   {
+    "text": "Add a task quickly",
+    "view": "events",
+    "create": "task"
+   },
+   {
+    "text": "Write down a cost",
+    "view": "money",
+    "create": "cost"
+   },
+   {
+    "text": "Compare spending with the budget",
+    "view": "money"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "private-option",
+    "answer": "No: the family plans together.",
+    "by": "agent"
+   },
+   {
+    "question": "tracked-per-person",
+    "answer": "shared",
+    "by": "agent"
+   }
+  ]
+ }
+}

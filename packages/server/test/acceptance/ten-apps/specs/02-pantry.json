@@ -1,0 +1,350 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "navigation": "tabs",
+  "name": "Pantry",
+  "description": "What is at home, what runs out, what expires",
+  "icon": "house",
+  "accentColor": "orange",
+  "entities": [
+   {
+    "key": "item",
+    "label": "Item",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "place",
+      "label": "Where",
+      "type": "choice",
+      "default": "pantry",
+      "options": [
+       {
+        "key": "fridge",
+        "label": "Fridge",
+        "color": "blue"
+       },
+       {
+        "key": "freezer",
+        "label": "Freezer",
+        "color": "teal"
+       },
+       {
+        "key": "pantry",
+        "label": "Pantry",
+        "color": "orange"
+       },
+       {
+        "key": "bathroom",
+        "label": "Bathroom",
+        "color": "purple"
+       }
+      ]
+     },
+     {
+      "key": "quantity",
+      "label": "Quantity",
+      "type": "number",
+      "integer": true,
+      "min": 0,
+      "default": 1
+     },
+     {
+      "key": "minimum",
+      "label": "Keep at least",
+      "type": "number",
+      "integer": true,
+      "min": 0,
+      "default": 1
+     },
+     {
+      "key": "expires",
+      "label": "Expires",
+      "type": "date",
+      "remind": {
+       "before": "P2D",
+       "unless": {
+        "field": "quantity",
+        "op": "eq",
+        "value": 0
+       }
+      }
+     },
+     {
+      "key": "to_buy",
+      "label": "To buy",
+      "type": "boolean",
+      "default": false
+     },
+     {
+      "key": "low",
+      "label": "Low stock",
+      "type": "computed",
+      "resultType": "boolean",
+      "expression": {
+       "fn": "lt",
+       "args": [
+        {
+         "field": "quantity"
+        },
+        {
+         "field": "minimum"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "stock",
+    "label": "Stock",
+    "variables": [
+     {
+      "name": "place",
+      "type": "option",
+      "entity": "item",
+      "field": "place"
+     },
+     {
+      "name": "q",
+      "type": "text"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "list",
+      "entity": "item",
+      "filter": {
+       "and": [
+        {
+         "field": "place",
+         "op": "eq",
+         "value": {
+          "var": "view.place"
+         }
+        },
+        {
+         "field": "name",
+         "op": "contains",
+         "value": {
+          "var": "view.q"
+         }
+        }
+       ]
+      },
+      "sort": [
+       {
+        "field": "name"
+       }
+      ],
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "low"
+        },
+        "use": "warning"
+       },
+       {
+        "when": {
+         "fn": "lt",
+         "args": [
+          {
+           "field": "expires"
+          },
+          {
+           "var": "today"
+          }
+         ]
+        },
+        "use": "danger"
+       }
+      ],
+      "fields": [
+       "place",
+       "expires",
+       "low"
+      ],
+      "trailing": {
+       "control": "counter",
+       "field": "quantity"
+      },
+      "quickAdd": true
+     },
+     {
+      "type": "metric",
+      "entity": "item",
+      "label": "Low stock",
+      "filter": {
+       "field": "low",
+       "op": "eq",
+       "value": true
+      },
+      "value": {
+       "agg": "count"
+      }
+     }
+    ]
+   },
+   {
+    "key": "shopping",
+    "label": "Shopping",
+    "blocks": [
+     {
+      "type": "metric",
+      "label": "To buy",
+      "entity": "item",
+      "filter": {
+       "field": "to_buy",
+       "op": "eq",
+       "value": true
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "item",
+      "filter": {
+       "field": "to_buy",
+       "op": "eq",
+       "value": true
+      },
+      "leading": {
+       "control": "check",
+       "field": "to_buy"
+      },
+      "fields": [
+       "place",
+       "quantity"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "expiring",
+    "label": "Expiring",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Expire this week",
+      "entity": "item",
+      "filter": {
+       "field": "expires",
+       "op": "eq",
+       "value": {
+        "relative": "next7Days"
+       }
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "width": "half",
+      "label": "Items by place",
+      "entity": "item",
+      "value": {
+       "agg": "sum",
+       "field": "quantity"
+      },
+      "groupBy": {
+       "field": "place"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "item",
+      "filter": {
+       "field": "expires",
+       "op": "isNotEmpty"
+      },
+      "sort": [
+       {
+        "field": "expires"
+       }
+      ],
+      "fields": [
+       "expires",
+       "place"
+      ],
+      "trailing": {
+       "control": "switch",
+       "field": "to_buy",
+       "label": "To buy"
+      }
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "A family of four; whoever unpacks the shopping or cooks updates it.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Count an item down when it is used, up when bought. Mark what to buy and tick it off in the shop.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "Bought items are ticked off the shopping list; an item at zero stays so it can be bought again.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "How many items are on the list, how many expire this week, how much is in each place.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Everything is shared in the household.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phone in the kitchen and in the shop.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Count an item up or down",
+    "view": "stock",
+    "field": "quantity"
+   },
+   {
+    "text": "Add an item quickly",
+    "view": "stock",
+    "create": "item"
+   },
+   {
+    "text": "Tick off what was bought",
+    "view": "shopping",
+    "field": "to_buy"
+   },
+   {
+    "text": "See what expires soon and put it on the list",
+    "view": "expiring",
+    "field": "to_buy"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "private-option",
+    "answer": "No: everything at home is shared.",
+    "by": "agent"
+   }
+  ]
+ }
+}

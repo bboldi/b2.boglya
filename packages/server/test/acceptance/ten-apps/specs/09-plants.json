@@ -1,0 +1,507 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Plants",
+  "description": "Which plant needs water today",
+  "icon": "leaf",
+  "accentColor": "green",
+  "entities": [
+   {
+    "key": "plant",
+    "label": "Plant",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Plant",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "room",
+      "label": "Room",
+      "type": "choice",
+      "options": [
+       {
+        "key": "living",
+        "label": "Living room",
+        "color": "green"
+       },
+       {
+        "key": "kitchen",
+        "label": "Kitchen",
+        "color": "orange"
+       },
+       {
+        "key": "bedroom",
+        "label": "Bedroom",
+        "color": "blue"
+       },
+       {
+        "key": "balcony",
+        "label": "Balcony",
+        "color": "teal"
+       }
+      ]
+     },
+     {
+      "key": "every",
+      "label": "Water every (days)",
+      "type": "number",
+      "integer": true,
+      "min": 1,
+      "max": 60,
+      "default": 7
+     },
+     {
+      "key": "last",
+      "label": "Last watered",
+      "type": "rollup",
+      "resultType": "date",
+      "expression": {
+       "agg": "max",
+       "from": "watering",
+       "via": "plant",
+       "field": "day"
+      }
+     },
+     {
+      "key": "next",
+      "label": "Next watering",
+      "type": "rollup",
+      "resultType": "date",
+      "expression": {
+       "fn": "addDays",
+       "args": [
+        {
+         "agg": "max",
+         "from": "watering",
+         "via": "plant",
+         "field": "day"
+        },
+        {
+         "field": "every"
+        }
+       ]
+      }
+     },
+     {
+      "key": "thirsty",
+      "label": "Needs water",
+      "type": "rollup",
+      "resultType": "boolean",
+      "expression": {
+       "fn": "coalesce",
+       "args": [
+        {
+         "fn": "lte",
+         "args": [
+          {
+           "fn": "addDays",
+           "args": [
+            {
+             "agg": "max",
+             "from": "watering",
+             "via": "plant",
+             "field": "day"
+            },
+            {
+             "field": "every"
+            }
+           ]
+          },
+          {
+           "var": "today"
+          }
+         ]
+        },
+        {
+         "value": true
+        }
+       ]
+      }
+     }
+    ],
+    "actions": [
+     {
+      "key": "water",
+      "label": "Watered",
+      "needs": [
+       {
+        "name": "day",
+        "type": "day"
+       }
+      ],
+      "steps": [
+       {
+        "create": "watering",
+        "values": {
+         "plant": {
+          "this": "$id"
+         },
+         "day": {
+          "var": "view.day"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "key": "unwater",
+      "label": "Not watered",
+      "needs": [
+       {
+        "name": "day",
+        "type": "day"
+       }
+      ],
+      "steps": [
+       {
+        "trash": "watering",
+        "where": {
+         "and": [
+          {
+           "field": "plant",
+           "op": "eq",
+           "value": {
+            "this": "$id"
+           }
+          },
+          {
+           "field": "day",
+           "op": "eq",
+           "value": {
+            "var": "view.day"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "watering",
+    "label": "Watering",
+    "titleField": "day",
+    "fields": [
+     {
+      "key": "plant",
+      "label": "Plant",
+      "type": "relation",
+      "target": "plant",
+      "required": true
+     },
+     {
+      "key": "day",
+      "label": "Day",
+      "type": "date",
+      "required": true,
+      "defaultToday": true
+     },
+     {
+      "key": "days_ago",
+      "label": "Days since watering",
+      "type": "computed",
+      "resultType": "number",
+      "integer": true,
+      "unit": "days",
+      "expression": {
+       "fn": "daysBetween",
+       "args": [
+        {
+         "field": "day"
+        },
+        {
+         "var": "today"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "today",
+    "label": "Today",
+    "variables": [
+     {
+      "name": "day",
+      "type": "day",
+      "max": "today"
+     },
+     {
+      "name": "room",
+      "type": "option",
+      "entity": "plant",
+      "field": "room"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "metric",
+      "label": "Need water",
+      "entity": "plant",
+      "filter": {
+       "and": [
+        {
+         "field": "room",
+         "op": "eq",
+         "value": {
+          "var": "view.room"
+         }
+        },
+        {
+         "field": "thirsty",
+         "op": "eq",
+         "value": true
+        }
+       ]
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "plant",
+      "filter": {
+       "and": [
+        {
+         "field": "room",
+         "op": "eq",
+         "value": {
+          "var": "view.room"
+         }
+        },
+        {
+         "field": "thirsty",
+         "op": "eq",
+         "value": true
+        }
+       ]
+      },
+      "sort": [
+       {
+        "field": "next"
+       },
+       {
+        "field": "name"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "state": {
+        "fn": "gt",
+        "args": [
+         {
+          "agg": "count",
+          "from": "watering",
+          "via": "plant",
+          "where": {
+           "field": "day",
+           "op": "eq",
+           "value": {
+            "var": "view.day"
+           }
+          }
+         },
+         {
+          "value": 0
+         }
+        ]
+       },
+       "on": {
+        "check": "water",
+        "uncheck": "unwater"
+       }
+      },
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "thirsty"
+        },
+        "use": "warning"
+       }
+      ],
+      "fields": [
+       "room",
+       "last",
+       "next"
+      ],
+      "label": "Need water"
+     },
+     {
+      "type": "list",
+      "entity": "plant",
+      "filter": {
+       "field": "room",
+       "op": "eq",
+       "value": {
+        "var": "view.room"
+       }
+      },
+      "sort": [
+       {
+        "field": "name"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "state": {
+        "fn": "gt",
+        "args": [
+         {
+          "agg": "count",
+          "from": "watering",
+          "via": "plant",
+          "where": {
+           "field": "day",
+           "op": "eq",
+           "value": {
+            "var": "view.day"
+           }
+          }
+         },
+         {
+          "value": 0
+         }
+        ]
+       },
+       "on": {
+        "check": "water",
+        "uncheck": "unwater"
+       }
+      },
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "thirsty"
+        },
+        "use": "warning"
+       }
+      ],
+      "fields": [
+       "room",
+       "last",
+       "next"
+      ],
+      "create": true,
+      "label": "All plants"
+     }
+    ]
+   },
+   {
+    "key": "history",
+    "label": "History",
+    "blocks": [
+     {
+      "type": "heatmap",
+      "label": "Watering days",
+      "entity": "watering",
+      "dateField": "day",
+      "weeks": 26
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "label": "Waterings per plant, this month",
+      "entity": "watering",
+      "filter": {
+       "field": "day",
+       "op": "eq",
+       "value": {
+        "relative": "thisMonth"
+       }
+      },
+      "value": {
+       "agg": "count"
+      },
+      "groupBy": {
+       "field": "plant"
+      }
+     },
+     {
+      "type": "table",
+      "entity": "watering",
+      "fields": [
+       "plant",
+       "days_ago"
+      ],
+      "sort": [
+       {
+        "field": "days_ago",
+        "direction": "desc"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "A couple with about twenty house plants.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Each morning look at which plants need water, water them and tick them.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A plant is watered for a day when ticked; untick if it was a mistake.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "How many plants need water, when each was last watered and is next due, watering days, waterings per plant.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared between the two.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phone, standing next to the plants.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Tick a plant watered",
+    "view": "today",
+    "action": "water"
+   },
+   {
+    "text": "Untick a watering",
+    "view": "today",
+    "action": "unwater"
+   },
+   {
+    "text": "Add a plant",
+    "view": "today",
+    "create": "plant"
+   },
+   {
+    "text": "Look back at the watering",
+    "view": "history"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "tracked-per-person",
+    "answer": "shared",
+    "by": "agent"
+   },
+   {
+    "question": "private-option",
+    "answer": "No: the plants are shared.",
+    "by": "agent"
+   }
+  ]
+ }
+}

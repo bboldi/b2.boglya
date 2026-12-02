@@ -1,0 +1,47 @@
+name: Deploy staging
+on:
+  push: { branches: [develop] }
+  workflow_dispatch:
+concurrency: { group: staging, cancel-in-progress: false }
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: { name: staging, url: "https://boglya-staging.b2ss.com" }
+    env:
+      TARGET: ${{ secrets.STAGING_SSH_USER }}@${{ secrets.STAGING_SSH_HOST }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.STAGING_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          # Host public key (not secret), checked against an already-trusted known_hosts entry.
+          echo '[${{ secrets.STAGING_SSH_HOST }}]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILsBImXzX4fvudAz+LpXWBoylDzCRUQXHcThTpCuprQH' > ~/.ssh/known_hosts
+          printf 'Host *\n  Port 2222\n' > ~/.ssh/config   # the VPS listens for SSH on 2222
+      - run: |
+          docker build \
+            --build-arg BOGLYA_VERSION="$(node -p 'require("./packages/server/package.json").version')" \
+            --build-arg BOGLYA_COMMIT="$TAG" \
+            --label "git-sha=$TAG" -t boglya-staging:latest .
+      # No registry: the image goes straight over SSH.
+      - run: docker save boglya-staging:latest | gzip | ssh "$TARGET" 'gunzip | docker load'
+      - run: scp deploy/staging/compose.yml "$TARGET":/opt/boglya-staging/compose.yml
+      - name: Configure staging push (preserve existing keys)
+        run: ssh "$TARGET" 'python3 - /opt/boglya-staging/.env boglya-staging:latest https://boglya-staging.b2ss.com' < deploy/configure-push.py
+      - run: ssh "$TARGET" 'cd /opt/boglya-staging && docker compose up -d --remove-orphans'
+      - name: Health check
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS https://boglya-staging.b2ss.com/healthz >/dev/null &&
+              curl -fsS https://boglya-staging.b2ss.com/.well-known/oauth-authorization-server >/dev/null && exit 0
+            sleep 3
+          done
+          echo "staging did not come up; inspect logs privately (they may contain setup credentials)"
+          ssh "$TARGET" 'cd /opt/boglya-staging && docker compose ps'
+          exit 1
+      # Each deploy leaves the previous staging image untagged; remove untagged images.
+      - run: ssh "$TARGET" 'docker image prune -f >/dev/null'

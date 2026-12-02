@@ -1,0 +1,585 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Clients",
+  "description": "Clients, deals and invoices for a small studio",
+  "icon": "folder",
+  "accentColor": "teal",
+  "entities": [
+   {
+    "key": "client",
+    "label": "Client",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contact",
+      "label": "Contact",
+      "type": "text"
+     },
+     {
+      "key": "email",
+      "label": "Email",
+      "type": "text",
+      "format": "email"
+     },
+     {
+      "key": "phone",
+      "label": "Phone",
+      "type": "text",
+      "format": "phone"
+     },
+     {
+      "key": "owner",
+      "label": "Account owner",
+      "type": "person",
+      "defaultCurrentPerson": true
+     },
+     {
+      "key": "unpaid",
+      "label": "Unpaid",
+      "type": "rollup",
+      "resultType": "decimal",
+      "scale": 2,
+      "expression": {
+       "agg": "sum",
+       "from": "invoice",
+       "via": "client",
+       "field": "amount",
+       "where": {
+        "field": "paid",
+        "op": "eq",
+        "value": false
+       }
+      }
+     },
+     {
+      "key": "won",
+      "label": "Won this year",
+      "type": "rollup",
+      "resultType": "decimal",
+      "scale": 2,
+      "expression": {
+       "agg": "sum",
+       "from": "deal",
+       "via": "client",
+       "field": "value",
+       "where": {
+        "and": [
+         {
+          "field": "stage",
+          "op": "eq",
+          "value": "won"
+         },
+         {
+          "field": "close",
+          "op": "eq",
+          "value": {
+           "relative": "thisYear"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "key": "deals",
+      "label": "Open deals",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "agg": "count",
+       "from": "deal",
+       "via": "client",
+       "where": {
+        "field": "stage",
+        "op": "in",
+        "value": [
+         "lead",
+         "proposal",
+         "negotiation"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "key": "deal",
+    "label": "Deal",
+    "titleField": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "Deal",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "client",
+      "label": "Client",
+      "type": "relation",
+      "target": "client",
+      "required": true
+     },
+     {
+      "key": "stage",
+      "label": "Stage",
+      "type": "choice",
+      "default": "lead",
+      "options": [
+       {
+        "key": "lead",
+        "label": "Lead",
+        "color": "gray"
+       },
+       {
+        "key": "proposal",
+        "label": "Proposal",
+        "color": "blue"
+       },
+       {
+        "key": "negotiation",
+        "label": "Negotiation",
+        "color": "orange"
+       },
+       {
+        "key": "won",
+        "label": "Won",
+        "color": "green"
+       },
+       {
+        "key": "lost",
+        "label": "Lost",
+        "color": "red"
+       }
+      ]
+     },
+     {
+      "key": "value",
+      "label": "Value",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": "EUR"
+     },
+     {
+      "key": "close",
+      "label": "Expected close",
+      "type": "date"
+     },
+     {
+      "key": "follow_up",
+      "label": "Follow up",
+      "type": "date",
+      "remind": {
+       "before": "P0D",
+       "unless": {
+        "field": "stage",
+        "op": "in",
+        "value": [
+         "won",
+         "lost"
+        ]
+       }
+      }
+     },
+     {
+      "key": "owner",
+      "label": "Owner",
+      "type": "person",
+      "defaultCurrentPerson": true
+     }
+    ]
+   },
+   {
+    "key": "invoice",
+    "label": "Invoice",
+    "titleField": "number",
+    "fields": [
+     {
+      "key": "number",
+      "label": "Number",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "client",
+      "label": "Client",
+      "type": "relation",
+      "target": "client",
+      "required": true
+     },
+     {
+      "key": "amount",
+      "label": "Amount",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": "EUR",
+      "required": true
+     },
+     {
+      "key": "issued",
+      "label": "Issued",
+      "type": "date",
+      "defaultToday": true
+     },
+     {
+      "key": "due",
+      "label": "Due",
+      "type": "date",
+      "remind": {
+       "before": "P1D",
+       "unless": {
+        "field": "paid",
+        "op": "eq",
+        "value": true
+       }
+      }
+     },
+     {
+      "key": "paid",
+      "label": "Paid",
+      "type": "boolean",
+      "default": false
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "pipeline",
+    "label": "Pipeline",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Open pipeline",
+      "entity": "deal",
+      "filter": {
+       "field": "stage",
+       "op": "in",
+       "value": [
+        "lead",
+        "proposal",
+        "negotiation"
+       ]
+      },
+      "value": {
+       "agg": "sum",
+       "field": "value"
+      }
+     },
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Won this month",
+      "entity": "deal",
+      "filter": {
+       "and": [
+        {
+         "field": "stage",
+         "op": "eq",
+         "value": "won"
+        },
+        {
+         "field": "close",
+         "op": "eq",
+         "value": {
+          "relative": "thisMonth"
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "sum",
+       "field": "value"
+      },
+      "compare": {
+       "label": "Last month",
+       "filter": {
+        "and": [
+         {
+          "field": "stage",
+          "op": "eq",
+          "value": "won"
+         },
+         {
+          "field": "close",
+          "op": "eq",
+          "value": {
+           "relative": "lastMonth"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "type": "board",
+      "entity": "deal",
+      "groupBy": "stage",
+      "fields": [
+       "client",
+       "value",
+       "follow_up"
+      ],
+      "create": true
+     }
+    ]
+   },
+   {
+    "key": "follow_ups",
+    "label": "Follow-ups",
+    "variables": [
+     {
+      "name": "day",
+      "type": "day"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "calendar",
+      "entity": "deal",
+      "dateField": "follow_up",
+      "day": "day",
+      "supporting": [
+       "client",
+       "stage"
+      ],
+      "trailing": "value",
+      "mode": "agenda",
+      "agendaDays": 14
+     }
+    ]
+   },
+   {
+    "key": "invoices",
+    "label": "Invoices",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Unpaid",
+      "entity": "invoice",
+      "filter": {
+       "field": "paid",
+       "op": "eq",
+       "value": false
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "line",
+      "width": "half",
+      "label": "Invoiced per month",
+      "entity": "invoice",
+      "filter": {
+       "field": "issued",
+       "op": "eq",
+       "value": {
+        "relative": "thisYear"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "groupBy": {
+       "field": "issued",
+       "bucket": "month"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "invoice",
+      "sort": [
+       {
+        "field": "paid"
+       },
+       {
+        "field": "due"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "field": "paid"
+      },
+      "fields": [
+       "client",
+       "due"
+      ],
+      "trailing": "amount",
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "paid"
+        },
+        "use": "subdued"
+       },
+       {
+        "when": {
+         "fn": "lt",
+         "args": [
+          {
+           "field": "due"
+          },
+          {
+           "var": "today"
+          }
+         ]
+        },
+        "use": "danger"
+       }
+      ],
+      "create": true
+     }
+    ]
+   },
+   {
+    "key": "clients",
+    "label": "Clients",
+    "blocks": [
+     {
+      "type": "table",
+      "entity": "client",
+      "fields": [
+       "name",
+       "contact",
+       "owner",
+       "deals",
+       "won",
+       "unpaid",
+       "email",
+       "phone"
+      ],
+      "sort": [
+       {
+        "field": "name"
+       }
+      ],
+      "refine": true,
+      "create": true
+     },
+     {
+      "type": "list",
+      "entity": "client",
+      "label": "With unpaid invoices",
+      "filter": {
+       "field": "unpaid",
+       "op": "gt",
+       "value": "0"
+      },
+      "sort": [
+       {
+        "field": "unpaid",
+        "direction": "desc"
+       }
+      ],
+      "fields": [
+       "unpaid",
+       "email",
+       "phone"
+      ]
+     },
+     {
+      "type": "metric",
+      "entity": "client",
+      "label": "With unpaid invoices",
+      "value": {
+       "agg": "count"
+      },
+      "filter": {
+       "field": "unpaid",
+       "op": "gt",
+       "value": "0"
+      }
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "A two-person design studio.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Add a lead, move it along the pipeline, set a follow-up day, send invoices and tick them paid.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A deal ends Won or Lost; an invoice is done when ticked paid.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Open pipeline value, won this month against last month, unpaid total, invoiced per month, per client: open deals, won this year, unpaid.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared between the two partners.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Laptop at the desk, phone between meetings.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Add a deal",
+    "view": "pipeline",
+    "create": "deal"
+   },
+   {
+    "text": "Move a deal to the next stage",
+    "view": "pipeline",
+    "field": "stage"
+   },
+   {
+    "text": "See today's follow-ups",
+    "view": "follow_ups"
+   },
+   {
+    "text": "Record an invoice",
+    "view": "invoices",
+    "create": "invoice"
+   },
+   {
+    "text": "Tick an invoice paid",
+    "view": "invoices",
+    "field": "paid"
+   },
+   {
+    "text": "Look up a client",
+    "view": "clients",
+    "create": "client"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "private-option",
+    "answer": "No: both partners see every client, deal and invoice.",
+    "by": "agent"
+   },
+   {
+    "question": "tracked-per-person",
+    "answer": "shared",
+    "by": "agent"
+   }
+  ]
+ }
+}

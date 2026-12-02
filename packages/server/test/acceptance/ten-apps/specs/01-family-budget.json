@@ -1,0 +1,442 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Family Budget",
+  "description": "What we spend, against a monthly limit per category",
+  "icon": "wallet",
+  "accentColor": "green",
+  "entities": [
+   {
+    "key": "category",
+    "label": "Category",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "limit",
+      "label": "Monthly limit",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": {
+       "var": "app.currency"
+      }
+     },
+     {
+      "key": "spent",
+      "label": "Spent this month",
+      "type": "rollup",
+      "resultType": "decimal",
+      "scale": 2,
+      "expression": {
+       "agg": "sum",
+       "from": "expense",
+       "via": "category",
+       "field": "amount",
+       "where": {
+        "field": "date",
+        "op": "eq",
+        "value": {
+         "relative": "thisMonth"
+        }
+       }
+      }
+     },
+     {
+      "key": "over",
+      "label": "Over the limit",
+      "type": "rollup",
+      "resultType": "boolean",
+      "expression": {
+       "fn": "gt",
+       "args": [
+        {
+         "agg": "sum",
+         "from": "expense",
+         "via": "category",
+         "field": "amount",
+         "where": {
+          "field": "date",
+          "op": "eq",
+          "value": {
+           "relative": "thisMonth"
+          }
+         }
+        },
+        {
+         "field": "limit"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "key": "expense",
+    "label": "Expense",
+    "titleField": "title",
+    "allowPrivate": true,
+    "fields": [
+     {
+      "key": "title",
+      "label": "What",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "amount",
+      "label": "Amount",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": {
+       "var": "app.currency"
+      },
+      "required": true
+     },
+     {
+      "key": "category",
+      "label": "Category",
+      "type": "relation",
+      "target": "category"
+     },
+     {
+      "key": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true,
+      "defaultToday": true
+     },
+     {
+      "key": "paid_by",
+      "label": "Paid by",
+      "type": "person",
+      "defaultCurrentPerson": true
+     },
+     {
+      "key": "note",
+      "label": "Note",
+      "type": "longText"
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "month",
+    "label": "This month",
+    "variables": [
+     {
+      "name": "month",
+      "type": "period",
+      "unit": "month"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Spent",
+      "entity": "expense",
+      "filter": {
+       "field": "date",
+       "op": "eq",
+       "value": {
+        "var": "view.month"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "compare": {
+       "label": "Last month",
+       "filter": {
+        "field": "date",
+        "op": "eq",
+        "value": {
+         "relative": "lastMonth"
+        }
+       }
+      }
+     },
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Expenses",
+      "entity": "expense",
+      "filter": {
+       "field": "date",
+       "op": "eq",
+       "value": {
+        "var": "view.month"
+       }
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "pie",
+      "width": "half",
+      "label": "By category",
+      "entity": "expense",
+      "filter": {
+       "field": "date",
+       "op": "eq",
+       "value": {
+        "var": "view.month"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "groupBy": {
+       "field": "category"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "width": "half",
+      "label": "Who paid",
+      "entity": "expense",
+      "filter": {
+       "field": "date",
+       "op": "eq",
+       "value": {
+        "var": "view.month"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "groupBy": {
+       "field": "paid_by"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "expense",
+      "filter": {
+       "field": "date",
+       "op": "eq",
+       "value": {
+        "var": "view.month"
+       }
+      },
+      "sort": [
+       {
+        "field": "date",
+        "direction": "desc"
+       }
+      ],
+      "fields": [
+       "category",
+       "paid_by",
+       "date"
+      ],
+      "trailing": "amount",
+      "create": true
+     }
+    ]
+   },
+   {
+    "key": "limits",
+    "label": "Limits",
+    "blocks": [
+     {
+      "type": "list",
+      "entity": "category",
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "over"
+        },
+        "use": "danger"
+       }
+      ],
+      "supporting": [
+       {
+        "control": "progress",
+        "state": {
+         "field": "spent"
+        },
+        "target": {
+         "field": "limit"
+        }
+       }
+      ],
+      "trailing": "spent",
+      "create": true
+     },
+     {
+      "type": "table",
+      "entity": "category",
+      "label": "Over their limit",
+      "refine": true,
+      "totals": { "limit": "sum", "spent": "sum" },
+      "filter": {
+       "field": "over",
+       "op": "eq",
+       "value": true
+      },
+      "sort": [
+       {
+        "field": "spent",
+        "direction": "desc"
+       }
+      ],
+      "fields": [
+       "limit",
+       "spent",
+       "over"
+      ]
+     },
+     {
+      "type": "metric",
+      "entity": "category",
+      "label": "Over their limit",
+      "value": {
+       "agg": "count"
+      },
+      "filter": {
+       "field": "over",
+       "op": "eq",
+       "value": true
+      }
+     }
+    ]
+   },
+   {
+    "key": "trend",
+    "label": "Trend",
+    "blocks": [
+     {
+      "type": "chart",
+      "chart": "line",
+      "label": "Spending per month",
+      "entity": "expense",
+      "filter": {
+       "field": "date",
+       "op": "eq",
+       "value": {
+        "relative": "thisYear"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "groupBy": {
+       "field": "date",
+       "bucket": "month"
+      }
+     },
+     {
+      "type": "table",
+      "entity": "expense",
+      "totals": { "amount": "sum" },
+      "fields": [
+       "title",
+       "amount",
+       "category",
+       "paid_by",
+       "date"
+      ],
+      "sort": [
+       {
+        "field": "date",
+        "direction": "desc"
+       }
+      ],
+      "refine": true
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest",
+  "settings": [
+   {
+    "key": "currency",
+    "label": "Currency",
+    "type": "text",
+    "suggestions": [
+     "EUR",
+     "HUF",
+     "USD",
+     "GBP"
+    ],
+    "default": "EUR"
+   }
+  ]
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "A couple with two children; both parents record what they spend.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "After paying, add the expense with amount and category. Once a month look at the totals and the limits.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "Nothing is ticked off; an expense is recorded once and corrected if wrong.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Total this month against last month, the split by category and by who paid, each category against its monthly limit, spending per month this year.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared by default; a present can be private.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phone at the till, laptop for the monthly review.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Record an expense",
+    "view": "month",
+    "create": "expense"
+   },
+   {
+    "text": "Check the month's totals",
+    "view": "month"
+   },
+   {
+    "text": "See which category is over its limit",
+    "view": "limits"
+   },
+   {
+    "text": "Add a category with a limit",
+    "view": "limits",
+    "create": "category"
+   },
+   {
+    "text": "Look at the year's trend and search old expenses",
+    "view": "trend"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "private-option",
+    "answer": "Only an expense can be private; categories are the household's.",
+    "by": "agent"
+   }
+  ]
+ }
+}

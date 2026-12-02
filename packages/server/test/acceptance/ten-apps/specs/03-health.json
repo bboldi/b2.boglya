@@ -1,0 +1,745 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Health",
+  "description": "Habits, workouts and weight",
+  "icon": "heart",
+  "accentColor": "red",
+  "theme": {
+   "density": "comfortable",
+   "shape": "round",
+   "mode": "auto",
+   "rows": "list"
+  },
+  "entities": [
+   {
+    "key": "habit",
+    "label": "Habit",
+    "titleField": "name",
+    "allowPrivate": false,
+    "fields": [
+     {
+      "key": "name",
+      "label": "Habit",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "target",
+      "label": "Weekly target",
+      "type": "number",
+      "integer": true,
+      "min": 1,
+      "max": 7,
+      "default": 7
+     },
+     {
+      "key": "active",
+      "label": "Active",
+      "type": "boolean",
+      "default": true
+     },
+     {
+      "key": "week_count",
+      "label": "This week",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "agg": "count",
+       "from": "entry",
+       "via": "habit",
+       "where": {
+        "and": [
+         {
+          "field": "day",
+          "op": "eq",
+          "value": {
+           "relative": "thisWeek"
+          }
+         },
+         {
+          "field": "$createdBy",
+          "op": "eq",
+          "value": {
+           "currentPerson": true
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "key": "streak",
+      "label": "Streak",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "streak": {
+        "from": "entry",
+        "via": "habit",
+        "dateField": "day",
+        "period": "day",
+        "atLeast": 1,
+        "where": {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       }
+      }
+     }
+    ],
+    "form": {
+     "fields": [
+      "name",
+      "target",
+      "active"
+     ]
+    },
+    "actions": [
+     {
+      "key": "log_day",
+      "label": "Done",
+      "needs": [
+       {
+        "name": "day",
+        "type": "day"
+       }
+      ],
+      "steps": [
+       {
+        "create": "entry",
+        "values": {
+         "habit": {
+          "this": "$id"
+         },
+         "day": {
+          "var": "view.day"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "key": "unlog_day",
+      "label": "Not done",
+      "needs": [
+       {
+        "name": "day",
+        "type": "day"
+       }
+      ],
+      "steps": [
+       {
+        "trash": "entry",
+        "where": {
+         "and": [
+          {
+           "field": "habit",
+           "op": "eq",
+           "value": {
+            "this": "$id"
+           }
+          },
+          {
+           "field": "day",
+           "op": "eq",
+           "value": {
+            "var": "view.day"
+           }
+          },
+          {
+           "field": "$createdBy",
+           "op": "eq",
+           "value": {
+            "currentPerson": true
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "entry",
+    "label": "Completion",
+    "description": "One habit done by one person on one day",
+    "titleField": "day",
+    "allowPrivate": false,
+    "fields": [
+     {
+      "key": "habit",
+      "label": "Habit",
+      "type": "relation",
+      "target": "habit",
+      "required": true
+     },
+     {
+      "key": "day",
+      "label": "Day",
+      "type": "date",
+      "required": true,
+      "defaultToday": true
+     }
+    ]
+   },
+   {
+    "key": "workout",
+    "label": "Workout",
+    "titleField": "kind",
+    "allowPrivate": true,
+    "fields": [
+     {
+      "key": "kind",
+      "label": "Workout",
+      "type": "choice",
+      "required": true,
+      "options": [
+       {
+        "key": "run",
+        "label": "Run",
+        "color": "green"
+       },
+       {
+        "key": "gym",
+        "label": "Gym",
+        "color": "blue"
+       },
+       {
+        "key": "swim",
+        "label": "Swim",
+        "color": "teal"
+       },
+       {
+        "key": "yoga",
+        "label": "Yoga",
+        "color": "purple"
+       },
+       {
+        "key": "bike",
+        "label": "Bike",
+        "color": "orange"
+       }
+      ]
+     },
+     {
+      "key": "minutes",
+      "label": "Minutes",
+      "type": "number",
+      "integer": true,
+      "min": 1,
+      "required": true
+     },
+     {
+      "key": "day",
+      "label": "Day",
+      "type": "date",
+      "required": true,
+      "defaultToday": true
+     },
+     {
+      "key": "note",
+      "label": "Note",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "key": "weight",
+    "label": "Weigh-in",
+    "titleField": "day",
+    "allowPrivate": true,
+    "fields": [
+     {
+      "key": "day",
+      "label": "Day",
+      "type": "date",
+      "required": true,
+      "defaultToday": true
+     },
+     {
+      "key": "kg",
+      "label": "Weight",
+      "type": "decimal",
+      "scale": 1,
+      "min": "20",
+      "max": "300",
+      "required": true
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "key": "today",
+    "label": "Today",
+    "variables": [
+     {
+      "name": "day",
+      "type": "day",
+      "default": "today",
+      "selector": "strip",
+      "max": "today"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Done that day",
+      "entity": "entry",
+      "filter": {
+       "and": [
+        {
+         "field": "day",
+         "op": "eq",
+         "value": {
+          "var": "view.day"
+         }
+        },
+        {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "count"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "habit",
+      "filter": {
+       "field": "active",
+       "op": "eq",
+       "value": true
+      },
+      "rowEmphasis": [
+       {
+        "when": {
+         "fn": "gt",
+         "args": [
+          {
+           "agg": "count",
+           "from": "entry",
+           "via": "habit",
+           "where": {
+            "and": [
+             {
+              "field": "day",
+              "op": "eq",
+              "value": {
+               "var": "view.day"
+              }
+             },
+             {
+              "field": "$createdBy",
+              "op": "eq",
+              "value": {
+               "currentPerson": true
+              }
+             }
+            ]
+           }
+          },
+          {
+           "value": 0
+          }
+         ]
+        },
+        "use": "subdued"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "state": {
+        "fn": "gt",
+        "args": [
+         {
+          "agg": "count",
+          "from": "entry",
+          "via": "habit",
+          "where": {
+           "and": [
+            {
+             "field": "day",
+             "op": "eq",
+             "value": {
+              "var": "view.day"
+             }
+            },
+            {
+             "field": "$createdBy",
+             "op": "eq",
+             "value": {
+              "currentPerson": true
+             }
+            }
+           ]
+          }
+         },
+         {
+          "value": 0
+         }
+        ]
+       },
+       "on": {
+        "check": "log_day",
+        "uncheck": "unlog_day"
+       }
+      },
+      "supporting": [
+       "streak",
+       {
+        "control": "progress",
+        "state": {
+         "field": "week_count"
+        },
+        "target": {
+         "field": "target"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "habits",
+    "label": "Habits",
+    "blocks": [
+     {
+      "type": "list",
+      "entity": "habit",
+      "sort": [
+       {
+        "field": "name"
+       }
+      ],
+      "fields": [
+       "target"
+      ],
+      "trailing": {
+       "control": "switch",
+       "field": "active"
+      },
+      "create": true
+     }
+    ]
+   },
+   {
+    "key": "training",
+    "label": "Training",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Minutes this week",
+      "entity": "workout",
+      "filter": {
+       "and": [
+        {
+         "field": "day",
+         "op": "eq",
+         "value": {
+          "relative": "thisWeek"
+         }
+        },
+        {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "sum",
+       "field": "minutes"
+      },
+      "compare": {
+       "label": "Last week",
+       "filter": {
+        "and": [
+         {
+          "field": "day",
+          "op": "eq",
+          "value": {
+           "relative": "lastWeek"
+          }
+         },
+         {
+          "field": "$createdBy",
+          "op": "eq",
+          "value": {
+           "currentPerson": true
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "width": "half",
+      "label": "By kind, this month",
+      "entity": "workout",
+      "filter": {
+       "and": [
+        {
+         "field": "day",
+         "op": "eq",
+         "value": {
+          "relative": "thisMonth"
+         }
+        },
+        {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "sum",
+       "field": "minutes"
+      },
+      "groupBy": {
+       "field": "kind"
+      }
+     },
+     {
+      "type": "heatmap",
+      "label": "Training days",
+      "entity": "workout",
+      "dateField": "day",
+      "weeks": 26,
+      "filter": {
+       "field": "$createdBy",
+       "op": "eq",
+       "value": {
+        "currentPerson": true
+       }
+      }
+     },
+     {
+      "type": "list",
+      "entity": "workout",
+      "filter": {
+       "field": "$createdBy",
+       "op": "eq",
+       "value": {
+        "currentPerson": true
+       }
+      },
+      "sort": [
+       {
+        "field": "day",
+        "direction": "desc"
+       }
+      ],
+      "fields": [
+       "minutes",
+       "day"
+      ],
+      "create": true
+     }
+    ]
+   },
+   {
+    "key": "weight",
+    "label": "Weight",
+    "blocks": [
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Lowest this year",
+      "entity": "weight",
+      "filter": {
+       "and": [
+        {
+         "field": "day",
+         "op": "eq",
+         "value": {
+          "relative": "thisYear"
+         }
+        },
+        {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "min",
+       "field": "kg"
+      }
+     },
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Average this month",
+      "entity": "weight",
+      "filter": {
+       "and": [
+        {
+         "field": "day",
+         "op": "eq",
+         "value": {
+          "relative": "thisMonth"
+         }
+        },
+        {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "avg",
+       "field": "kg"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "line",
+      "label": "Weekly average",
+      "entity": "weight",
+      "filter": {
+       "and": [
+        {
+         "field": "day",
+         "op": "eq",
+         "value": {
+          "relative": "thisYear"
+         }
+        },
+        {
+         "field": "$createdBy",
+         "op": "eq",
+         "value": {
+          "currentPerson": true
+         }
+        }
+       ]
+      },
+      "value": {
+       "agg": "avg",
+       "field": "kg"
+      },
+      "groupBy": {
+       "field": "day",
+       "bucket": "week"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "weight",
+      "filter": {
+       "field": "$createdBy",
+       "op": "eq",
+       "value": {
+        "currentPerson": true
+       }
+      },
+      "sort": [
+       {
+        "field": "day",
+        "direction": "desc"
+       }
+      ],
+      "trailing": "kg",
+      "create": true
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "Two or more people. The habits are common; everyone follows their own completion.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "In the morning I look at today's habits and tick the ones I have done.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A habit is done on a day when I have a completion for that day. It can be taken back.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Streak and weekly progress per habit, ticks of the day, training minutes this week against last week, minutes by kind, training days, lowest and average weight and the weekly weight trend.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Each person tracks their own habits, workouts and weight; workouts and weigh-ins can be private.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "On a phone, once or twice a day.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Tick today's habit",
+    "view": "today",
+    "action": "log_day"
+   },
+   {
+    "text": "Take a tick back",
+    "view": "today",
+    "action": "unlog_day"
+   },
+   {
+    "text": "Add a new habit",
+    "view": "habits",
+    "create": "habit"
+   },
+   {
+    "text": "Pause a habit",
+    "view": "habits",
+    "field": "active"
+   },
+   {
+    "text": "Log a workout",
+    "view": "training",
+    "create": "workout"
+   },
+   {
+    "text": "See this week's training",
+    "view": "training"
+   },
+   {
+    "text": "Weigh in",
+    "view": "weight",
+    "create": "weight"
+   },
+   {
+    "text": "Look at the weight trend",
+    "view": "weight"
+   }
+  ]
+ }
+}

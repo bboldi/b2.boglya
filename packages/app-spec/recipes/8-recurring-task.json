@@ -1,0 +1,159 @@
+{
+  "recipe": "recurring-task",
+  "title": "Recurring task",
+  "whenToUse": "One task stays open and moves its date to its next Occurrence when completed. Use a Recurrence Field linked to its date and Entity completedBy. Existing checks and completion Actions work unchanged. Use Recipe 2 (tracked-daily) for separate child Records per completion and counts or streaks. Reopening does not undo advancement; use web Undo or a conditional manual date restoration, which is a new edit.",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Recurring Tasks",
+    "description": "Tasks whose date moves on completion",
+    "icon": "repeat",
+    "accentColor": "green",
+    "entities": [
+      {
+        "key": "task",
+        "label": "Task",
+        "titleField": "name",
+        "allowPrivate": false,
+        "fields": [
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "due",
+            "label": "Due",
+            "type": "dateTime",
+            "time": "optional"
+          },
+          {
+            "key": "done",
+            "label": "Done",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "recurrence",
+            "label": "Recurrence",
+            "type": "recurrence",
+            "of": "due"
+          }
+        ],
+        "form": {
+          "fields": [
+            "name",
+            "due",
+            "recurrence",
+            "done"
+          ]
+        },
+        "completedBy": "done",
+        "detail": {
+          "fields": [
+            "name",
+            "due",
+            "recurrence",
+            "done"
+          ]
+        }
+      }
+    ],
+    "views": [
+      {
+        "key": "tasks",
+        "label": "Tasks",
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "task",
+            "filter": {
+              "field": "done",
+              "op": "eq",
+              "value": false
+            },
+            "sort": [
+              {
+                "field": "due"
+              }
+            ],
+            "leading": {
+              "control": "check",
+              "field": "done"
+            },
+            "supporting": [
+              "due",
+              "recurrence"
+            ],
+            "create": true,
+            "quickAdd": true
+          }
+        ]
+      },
+      {
+        "key": "completed",
+        "label": "Completed",
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "task",
+            "filter": {
+              "field": "done",
+              "op": "eq",
+              "value": true
+            },
+            "leading": {
+              "control": "check",
+              "field": "done"
+            },
+            "supporting": [
+              "due",
+              "recurrence"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": {
+        "text": "Everyone in the household, on one shared list.",
+        "by": "agent"
+      },
+      "daily": {
+        "text": "Add a task with a due date and optional Recurrence, then check it when finished.",
+        "by": "agent"
+      },
+      "done": {
+        "text": "A recurring task moves to its next Occurrence after today and stays open. It closes after its end date. Web Undo restores the old date; reopening does not move it back.",
+        "by": "agent"
+      },
+      "numbers": {
+        "text": "None.",
+        "by": "agent"
+      },
+      "sharing": {
+        "text": "Everything is shared; nothing is private.",
+        "by": "agent"
+      },
+      "elsewhere": {
+        "text": "On a phone and desktop, at home or on the go.",
+        "by": "agent"
+      }
+    },
+    "activities": [
+      {
+        "text": "Add a task",
+        "view": "tasks",
+        "create": "task"
+      },
+      {
+        "text": "Complete a task and advance its Recurrence",
+        "view": "tasks",
+        "field": "done"
+      }
+    ]
+  }
+}

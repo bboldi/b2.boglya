@@ -1,0 +1,928 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boglya.dev/schema/app-spec/2/app-spec.schema.json",
+  "title": "Boglya App Spec",
+  "description": "Structural schema of an App Spec (dslVersion 2) as submitted by an Agent or returned by apps_describe. Cross-reference, typing and budget rules that JSON Schema cannot express are listed in packages/app-spec/README.md and are enforced by the validator. The Brief travels next to the App Spec and has its own schema (brief.schema.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dslVersion", "name", "entities"],
+  "properties": {
+    "dslVersion": { "const": "2" },
+    "name": { "$ref": "#/$defs/label" },
+    "description": { "$ref": "#/$defs/description" },
+    "icon": { "$ref": "#/$defs/icon" },
+    "accentColor": { "$ref": "#/$defs/color" },
+    "timezone": { "type": "string", "minLength": 1, "maxLength": 64, "description": "IANA timezone, e.g. Europe/Budapest. Defaults to the deployment timezone." },
+    "reminderTime": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "Local time at which date Field Reminders fire. Default 09:00." },
+    "theme": { "$ref": "#/$defs/theme" },
+    "navigation": { "enum": ["menu", "tabs"], "default": "menu", "description": "Phone View navigation. Use tabs for 2–4 daily-switched Views; menu for one or more than four. People can override this per App on their device. Wide screens keep the sidebar." },
+    "settings": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/appSetting" } },
+    "entities": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/entity" } },
+    "views": {
+      "type": "array", "minItems": 1, "maxItems": 30, "items": { "$ref": "#/$defs/view" },
+      "description": "Array order is the App's navigation order. Omit to let the Runtime derive one list View per Entity."
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z]_[0-9a-z]{6,16}$", "description": "Server-assigned stable ID. Omit for new elements; copy it from apps_describe for existing ones." },
+    "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$", "description": "Agent-facing machine name, unique among active siblings. Used in Record values, filters and references." },
+    "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 500 },
+    "icon": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$", "description": "Name from the platform icon set: shopping-cart, check-square, square-check, list-checks, list, calendar, book-open, house, heart, star, gift, wallet, car, plane, briefcase, users, utensils, chef-hat, dumbbell, music, film, camera, leaf, sprout, paw-print, baby, wrench, folder, clipboard-list, notebook-pen, flag, bell, map-pin, graduation-cap, coffee, shirt, pill, sparkles, piggy-bank, receipt, activity, heart-pulse, target, flame, droplet, moon, sun, bed, brain, timer, trophy, repeat, bike, footprints, apple, salad, glass-water, smile, check, trash, clock, archive, x. Unknown names are accepted and shown as a letter tile." },
+    "color": { "enum": ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"] },
+    "theme": {
+      "type": "object", "additionalProperties": false,
+      "description": "Closed-set appearance tokens. accentColor tints only App-scoped elements; the person's own theme sets the colour scheme.",
+      "properties": {
+        "density": { "enum": ["comfortable", "compact"], "default": "comfortable" },
+        "shape": { "enum": ["round", "soft", "square"], "default": "round" },
+        "mode": { "enum": ["auto", "light", "dark"], "default": "auto" },
+        "rows": { "enum": ["list", "divided", "cards"], "default": "list" }
+      }
+    },
+    "isoDurationBefore": { "type": "string", "pattern": "^P(?!$)([0-9]+D)?(T(?=[0-9])([0-9]+H)?([0-9]+M)?)?$", "description": "ISO 8601 duration before the date, e.g. P1D, PT2H. P0D = at the time." },
+    "decimalString": { "type": "string", "pattern": "^-?[0-9]{1,15}(\\.[0-9]{1,6})?$" },
+
+    "appSettingRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["var"],
+      "properties": {
+        "var": {"type": "string", "pattern": "^app\\.[a-z][a-z0-9_]{0,39}$"}
+      }
+    },
+    "suggestions": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 1000}},
+    "textSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": {"const": "text"},
+        "maxLength": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 200},
+        "default": {"type": "string"},
+        "suggestions": {"$ref": "#/$defs/suggestions"}
+      }
+    },
+    "integerSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": {"const": "integer"},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "unit": {"type": "string", "maxLength": 16, "description": "Display suffix, e.g. kg, pcs."},
+        "default": {"type": "integer"}
+      }
+    },
+    "decimalSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Exact decimal stored as a string, e.g. \"12.50\". Use for money.",
+      "properties": {
+        "type": {"const": "decimal"},
+        "scale": {"type": "integer", "minimum": 0, "maximum": 6, "default": 2},
+        "min": {"$ref": "#/$defs/decimalString"},
+        "max": {"$ref": "#/$defs/decimalString"},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code for display; cannot be combined with unit."},
+        "unit": {"type": "string", "minLength": 1, "maxLength": 16, "description": "Display suffix, e.g. kg or km; cannot be combined with currency."},
+        "default": {"$ref": "#/$defs/decimalString"}
+      }
+    },
+    "booleanSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "A yes/no Field. It is a switch wherever it is editable; it becomes a check only through a Control.",
+      "properties": {
+        "type": {"const": "boolean"},
+        "default": {"type": "boolean"}
+      }
+    },
+    "dateSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Calendar date without time, value YYYY-MM-DD.",
+      "properties": {
+        "type": {"const": "date"},
+        "default": {"type": "string"}
+      }
+    },
+    "choiceSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "required": ["options"],
+      "properties": {
+        "type": {"const": "choice"},
+        "options": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/choiceOption"}},
+        "default": {"$ref": "#/$defs/key"}
+      }
+    },
+    "personSetting": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "References one App Member. Grants no access.",
+      "properties": {
+        "type": {"const": "person"},
+        "default": {"type": "string"}
+      }
+    },
+    "appSetting": {"oneOf": [{"$ref": "#/$defs/textSetting"}, {"$ref": "#/$defs/integerSetting"}, {"$ref": "#/$defs/decimalSetting"}, {"$ref": "#/$defs/booleanSetting"}, {"$ref": "#/$defs/dateSetting"}, {"$ref": "#/$defs/choiceSetting"}, {"$ref": "#/$defs/personSetting"}]},
+
+    "entity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["key", "label", "titleField", "fields"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/label" },
+        "description": { "$ref": "#/$defs/description" },
+        "allowPrivate": { "type": "boolean", "default": false },
+        "titleField": { "$ref": "#/$defs/key", "description": "Field shown as the Record's title (lists, Relations, notifications)." },
+        "assigneeField": { "$ref": "#/$defs/key", "description": "The one person Field that notifications go to." },
+        "completedBy": { "$ref": "#/$defs/key", "description": "Stored boolean Field: true closes the Record. Recurring completion advances its date and leaves it open until the rule ends." },
+        "fields": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "$ref": "#/$defs/field" } },
+        "detail": { "$ref": "#/$defs/detailLayout" },
+        "form": { "$ref": "#/$defs/formLayout" },
+        "actions": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/action" } },
+        "assert": { "type": "array", "maxItems": 20, "items": {
+          "type": "object", "additionalProperties": false, "required": ["when", "message"],
+          "properties": { "when": { "$ref": "#/$defs/expr" }, "message": { "type": "string", "minLength": 1, "maxLength": 500 } }
+        } }
+      }
+    },
+    "detailLayout": {
+      "type": "object", "additionalProperties": false,
+      "description": "Field order of the Record's detail: either one flat list (fields) or labelled groups (groups), never both.",
+      "properties": {
+        "fields": { "$ref": "#/$defs/fieldRefList" },
+        "groups": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "fields"],
+            "properties": { "label": { "$ref": "#/$defs/label" }, "fields": { "$ref": "#/$defs/fieldRefList" } }
+          }
+        }
+      }
+    },
+    "formLayout": {
+      "type": "object", "additionalProperties": false,
+      "description": "Field order of the Record's form: either one flat list (fields) or labelled groups (groups), never both. Plain Field keys only.",
+      "properties": {
+        "fields": { "$ref": "#/$defs/fieldList" },
+        "groups": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "fields"],
+            "properties": { "label": { "$ref": "#/$defs/label" }, "fields": { "$ref": "#/$defs/fieldList" } }
+          }
+        }
+      }
+    },
+    "fieldList": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "$ref": "#/$defs/key" }, "uniqueItems": true },
+    "fieldRefList": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "$ref": "#/$defs/fieldRef" } },
+    "fieldRef": {
+      "description": "A Field of the Entity in scope: its key, or an object that adds presentation or one-Field editing in a data Block.",
+      "oneOf": [{ "$ref": "#/$defs/key" }, { "$ref": "#/$defs/fieldRefObject" }]
+    },
+    "fieldRefObject": {
+      "type": "object", "additionalProperties": false, "required": ["field"],
+      "properties": {
+        "field": { "$ref": "#/$defs/key" },
+        "editable": { "type": "boolean", "description": "Offer a one-Field edit Sheet in data Blocks for stored text, number, decimal, choice, date or dateTime Fields. Never grants permission; true is not allowed in Entity detail layouts." },
+        "visibleWhen": { "$ref": "#/$defs/expr" },
+        "emphasis": { "$ref": "#/$defs/emphasis" }
+      }
+    },
+
+    "fieldBase": {
+      "type": "object", "required": ["key", "label", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/label" },
+        "description": { "$ref": "#/$defs/description" },
+        "type": { "type": "string" },
+        "required": { "type": "boolean", "default": false }
+      }
+    },
+    "field": {
+      "type": "object", "required": ["type"],
+      "properties": {
+        "type": { "enum": ["text", "longText", "number", "decimal", "boolean", "date", "dateTime", "choice", "multiChoice", "person", "relation", "file", "computed", "rollup", "recurrence"] }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/textField" }, { "$ref": "#/$defs/longTextField" }, { "$ref": "#/$defs/numberField" },
+        { "$ref": "#/$defs/decimalField" }, { "$ref": "#/$defs/booleanField" }, { "$ref": "#/$defs/dateField" },
+        { "$ref": "#/$defs/dateTimeField" }, { "$ref": "#/$defs/choiceField" }, { "$ref": "#/$defs/multiChoiceField" },
+        { "$ref": "#/$defs/personField" }, { "$ref": "#/$defs/relationField" }, { "$ref": "#/$defs/fileField" },
+        { "$ref": "#/$defs/computedField" }, { "$ref": "#/$defs/rollupField" }, { "$ref": "#/$defs/recurrenceField" }
+      ]
+    },
+    "textField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": {"const": "text"},
+        "format": {"enum": ["email", "phone", "url"], "description": "Validated contact text; rendered as a link."},
+        "maxLength": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 200},
+        "default": {"oneOf": [{"type": "string"}, {"$ref": "#/$defs/appSettingRef"}]},
+        "suggestions": {"$ref": "#/$defs/suggestions"}
+      }
+    },
+    "longTextField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": { "type": { "const": "longText" }, "default": { "$ref": "#/$defs/appSettingRef" }, "maxLength": { "type": "integer", "minimum": 1, "maximum": 20000, "default": 5000 } }
+    },
+    "numberField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": {"const": "number"},
+        "display": {"const": "rating", "description": "Five stars; requires integer: true, min: 1, max: 5 and no unit."},
+        "integer": {"type": "boolean", "default": false},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "unit": {"type": "string", "maxLength": 16, "description": "Display suffix, e.g. kg, pcs."},
+        "default": {"oneOf": [{"type": "number"}, {"$ref": "#/$defs/appSettingRef"}]}
+      }
+    },
+    "decimalField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Exact decimal stored as a string, e.g. \"12.50\". Use for money.",
+      "properties": {
+        "type": {"const": "decimal"},
+        "scale": {"type": "integer", "minimum": 0, "maximum": 6, "default": 2},
+        "min": {"$ref": "#/$defs/decimalString"},
+        "max": {"$ref": "#/$defs/decimalString"},
+        "currency": {"oneOf": [{"type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code for display; cannot be combined with unit."}, {"$ref": "#/$defs/appSettingRef"}]},
+        "unit": {"oneOf": [{"type": "string", "minLength": 1, "maxLength": 16, "description": "Display suffix, e.g. kg or km; cannot be combined with currency."}, {"$ref": "#/$defs/appSettingRef"}]},
+        "default": {"oneOf": [{"$ref": "#/$defs/decimalString"}, {"$ref": "#/$defs/appSettingRef"}]}
+      }
+    },
+    "booleanField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "A yes/no Field. It is a switch wherever it is editable; it becomes a check only through a Control.",
+      "properties": {
+        "type": {"const": "boolean"},
+        "default": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/appSettingRef"}]}
+      }
+    },
+    "dateField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Calendar date without time, value YYYY-MM-DD.",
+      "properties": {
+        "type": {"const": "date"},
+        "defaultToday": {"type": "boolean", "default": false},
+        "remind": {"$ref": "#/$defs/remind"},
+        "default": {"$ref": "#/$defs/appSettingRef"}
+      }
+    },
+    "dateTimeField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Instant, value RFC 3339 with offset; displayed in the App timezone.",
+      "properties": { "type": { "const": "dateTime" }, "time": { "const": "optional", "description": "Allow YYYY-MM-DD all-day values in the App timezone, with no reminder. Absent: time is required." }, "defaultNow": { "type": "boolean", "default": false }, "remind": { "$ref": "#/$defs/remind" } }
+    },
+    "recurrenceField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "required": ["of"],
+      "description": "Optional structured Recurrence for a stored date/dateTime Field. Requires Entity completedBy; at most one per Entity. No default, expressions, sort or aggregate.",
+      "properties": { "type": {"const": "recurrence"}, "of": {"$ref": "#/$defs/key"}, "required": {"const": false} }
+    },
+    "remind": {
+      "type": "object", "additionalProperties": false, "required": ["before"],
+      "properties": {
+        "before": { "$ref": "#/$defs/isoDurationBefore" },
+        "unless": { "$ref": "#/$defs/filter", "description": "No Reminder is sent while this holds for the Record (e.g. its done Field is true). Stored Fields of the same Entity and literal values only." }
+      }
+    },
+    "choiceOption": {
+      "type": "object", "additionalProperties": false, "required": ["key", "label"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "key": { "$ref": "#/$defs/key" }, "label": { "$ref": "#/$defs/label" }, "color": { "$ref": "#/$defs/color" } }
+    },
+    "choiceField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "required": ["options"],
+      "properties": {
+        "type": {"const": "choice"},
+        "options": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/choiceOption"}},
+        "default": {"oneOf": [{"$ref": "#/$defs/key"}, {"$ref": "#/$defs/appSettingRef"}]}
+      }
+    },
+    "multiChoiceField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": { "const": "multiChoice" },
+        "options": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "$ref": "#/$defs/choiceOption" } },
+        "default": { "type": "array", "items": { "$ref": "#/$defs/key" }, "uniqueItems": true }
+      },
+      "required": ["options"]
+    },
+    "personField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "References one App Member. Grants no access.",
+      "properties": {
+        "type": {"const": "person"},
+        "defaultCurrentPerson": {"type": "boolean", "default": false},
+        "default": {"$ref": "#/$defs/appSettingRef"}
+      }
+    },
+    "relationField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Points to one Record of an Entity in the same App.",
+      "properties": { "type": { "const": "relation" }, "target": { "$ref": "#/$defs/key", "description": "Entity key." } },
+      "required": ["target"]
+    },
+    "fileField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": { "const": "file" },
+        "accept": { "enum": ["image", "any"], "default": "any" },
+        "maxFiles": { "type": "integer", "minimum": 1, "maximum": 20, "default": 1 }
+      }
+    },
+    "computedField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Read-only Field derived from its own Record. No aggregates.",
+      "required": ["resultType", "expression"],
+      "properties": {
+        "type": {"const": "computed"},
+        "resultType": {"enum": ["text", "number", "decimal", "boolean", "date"]},
+        "integer": {"type": "boolean", "description": "Only for number results. A fractional result is empty."},
+        "scale": {"type": "integer", "minimum": 0, "maximum": 6, "description": "Required when resultType is decimal."},
+        "currency": {"oneOf": [{"type": "string", "pattern": "^[A-Z]{3}$"}, {"$ref": "#/$defs/appSettingRef"}]},
+        "unit": {"oneOf": [{"type": "string", "minLength": 1, "maxLength": 16}, {"$ref": "#/$defs/appSettingRef"}]},
+        "expression": {"$ref": "#/$defs/expr"},
+        "required": {"const": false}
+      }
+    },
+    "rollupField": {
+      "type": "object", "$ref": "#/$defs/fieldBase", "unevaluatedProperties": false,
+      "description": "Read-only Field derived by aggregating the Records that point to its Record through a Relation. Its expression contains at least one agg or streak.",
+      "required": ["resultType", "expression"],
+      "properties": {
+        "type": {"const": "rollup"},
+        "resultType": {"enum": ["number", "decimal", "boolean", "date"]},
+        "scale": {"type": "integer", "minimum": 0, "maximum": 6, "description": "Required when resultType is decimal."},
+        "currency": {"oneOf": [{"type": "string", "pattern": "^[A-Z]{3}$"}, {"$ref": "#/$defs/appSettingRef"}]},
+        "unit": {"oneOf": [{"type": "string", "minLength": 1, "maxLength": 16}, {"$ref": "#/$defs/appSettingRef"}]},
+        "expression": {"$ref": "#/$defs/expr"},
+        "required": {"const": false}
+      }
+    },
+
+    "expr": {
+      "description": "Typed expression. Which forms are allowed, and what a Field reference means, depends on where the expression stands (README.md §6). Depth, node count and aggregate budgets are enforced by the validator.",
+      "oneOf": [
+        { "$ref": "#/$defs/exprField" }, { "$ref": "#/$defs/exprValue" }, { "$ref": "#/$defs/exprCall" },
+        { "$ref": "#/$defs/exprAgg" }, { "$ref": "#/$defs/exprStreak" }, { "$ref": "#/$defs/exprVar" }, { "$ref": "#/$defs/exprThis" }
+      ]
+    },
+    "exprField": {
+      "type": "object", "additionalProperties": false, "required": ["field"],
+      "properties": { "field": { "$ref": "#/$defs/key" } }
+    },
+    "exprValue": {
+      "type": "object", "additionalProperties": false, "required": ["value"],
+      "properties": { "value": { "type": ["string", "number", "boolean"] }, "type": { "enum": ["decimal", "date", "dateTime"] } }
+    },
+    "exprCall": {
+      "type": "object", "additionalProperties": false, "required": ["fn"],
+      "properties": {
+        "fn": { "enum": ["add", "sub", "mul", "div", "round", "eq", "ne", "lt", "lte", "gt", "gte", "and", "or", "not", "if", "coalesce", "isEmpty", "today", "now", "daysBetween", "addDays", "concat", "lower", "upper", "length"] },
+        "args": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/expr" } }
+      }
+    },
+    "exprAgg": {
+      "type": "object", "additionalProperties": false, "required": ["agg", "from", "via"],
+      "description": "Aggregate over the Records of `from` whose Relation `via` points to the Record in scope.",
+      "properties": {
+        "agg": { "enum": ["count", "sum", "avg", "min", "max"] },
+        "from": { "$ref": "#/$defs/key", "description": "Entity key." },
+        "via": { "$ref": "#/$defs/key", "description": "A Relation Field of `from` whose target is the Entity in scope." },
+        "field": { "$ref": "#/$defs/key", "description": "A Field of `from`. Required except for count." },
+        "where": { "$ref": "#/$defs/filter" }
+      }
+    },
+    "exprStreak": {
+      "type": "object", "additionalProperties": false, "required": ["streak"],
+      "description": "Number of consecutive periods, counting back from the current one, with at least `atLeast` matching Records.",
+      "properties": {
+        "streak": {
+          "type": "object", "additionalProperties": false, "required": ["from", "via", "dateField", "period", "atLeast"],
+          "properties": {
+            "from": { "$ref": "#/$defs/key" },
+            "via": { "$ref": "#/$defs/key" },
+            "dateField": { "$ref": "#/$defs/key", "description": "A date or dateTime Field of `from`." },
+            "period": { "enum": ["day", "week", "month"] },
+            "atLeast": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "where": { "$ref": "#/$defs/filter" }
+          }
+        }
+      }
+    },
+    "varRef": {
+      "type": "object", "additionalProperties": false, "required": ["var"],
+      "description": "today (the current day in the App timezone), me (the current person) or view.<name> (a View Variable).",
+      "properties": { "var": { "type": "string", "pattern": "^(today|me|(view|app)\\.[a-z][a-z0-9_]{0,39})$" } }
+    },
+    "exprVar": { "$ref": "#/$defs/varRef" },
+    "filterVarRef": {
+      "type": "object", "additionalProperties": false, "required": ["var"],
+      "description": "A filter variable. offset: -1 selects the preceding calendar period, only for a declared period View Variable on a compatible date/dateTime filter.",
+      "properties": {
+        "var": { "type": "string", "pattern": "^(today|me|(view|app)\\.[a-z][a-z0-9_]{0,39})$" },
+        "offset": { "const": -1 }
+      }
+    },
+    "exprThis": {
+      "type": "object", "additionalProperties": false, "required": ["this"],
+      "description": "The Record in scope itself, as a Relation value. Its Fields are read with {\"field\": key}.",
+      "properties": { "this": { "const": "$id" } }
+    },
+
+    "filter": {
+      "description": "Filter AST shared by Blocks, aggregates, Action targets and records_query.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["and"],
+          "properties": { "and": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/filter" } } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["or"],
+          "properties": { "or": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/filter" } } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["not"],
+          "properties": { "not": { "$ref": "#/$defs/filter" } }
+        },
+        { "$ref": "#/$defs/condition" }
+      ]
+    },
+    "condition": {
+      "type": "object", "additionalProperties": false, "required": ["field", "op"],
+      "properties": {
+        "field": { "type": "string", "pattern": "^([a-z][a-z0-9_]{0,39}|\\$createdBy|\\$createdAt|\\$updatedAt|\\$visibility)$" },
+        "op": { "enum": ["eq", "ne", "lt", "lte", "gt", "gte", "contains", "in", "isEmpty", "isNotEmpty"] },
+        "value": {
+          "oneOf": [
+            { "type": ["string", "number", "boolean"] },
+            { "type": "array", "maxItems": 100, "items": { "type": ["string", "number"] } },
+            { "$ref": "#/$defs/relativeDate" },
+            { "$ref": "#/$defs/currentPerson" },
+            { "$ref": "#/$defs/filterVarRef" },
+            { "$ref": "#/$defs/thisValue" }
+          ]
+        }
+      }
+    },
+    "relativeDate": {
+      "type": "object", "additionalProperties": false, "required": ["relative"],
+      "properties": {
+        "relative": { "enum": ["today", "yesterday", "tomorrow", "thisWeek", "lastWeek", "nextWeek", "thisMonth", "lastMonth", "thisYear", "next7Days", "last7Days", "last30Days", "past", "future"] }
+      }
+    },
+    "currentPerson": {
+      "type": "object", "additionalProperties": false, "required": ["currentPerson"],
+      "properties": { "currentPerson": { "const": true } }
+    },
+    "thisValue": {
+      "type": "object", "additionalProperties": false, "required": ["this"],
+      "description": "A Field of the Record the filter belongs to (the row, or the Record an Action or Rollup Field runs on), or $id for that Record itself.",
+      "properties": { "this": { "type": "string", "pattern": "^([a-z][a-z0-9_]{0,39}|\\$id)$" } }
+    },
+    "sort": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["field"],
+        "properties": {
+          "field": { "type": "string", "pattern": "^([a-z][a-z0-9_]{0,39}|\\$createdAt|\\$updatedAt)$" },
+          "direction": { "enum": ["asc", "desc"], "default": "asc" }
+        }
+      }
+    },
+
+    "action": {
+      "type": "object", "additionalProperties": false, "required": ["key", "label", "steps"],
+      "description": "A named, all-or-nothing sequence of steps on a Record of this Entity. No branches, loops or waits.",
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/label" },
+        "description": { "$ref": "#/$defs/description" },
+        "needs": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/need" }, "description": "The View Variables the steps read as view.<name>, with their types." },
+        "steps": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "need": {
+      "type": "object", "additionalProperties": false, "required": ["name", "type"],
+      "properties": {
+        "name": { "$ref": "#/$defs/key" },
+        "type": { "enum": ["day", "period", "person", "option", "record", "text"] },
+        "entity": { "$ref": "#/$defs/key", "description": "For option and record: the Entity." },
+        "field": { "$ref": "#/$defs/key", "description": "For option: the choice Field." }
+      }
+    },
+    "step": {
+      "oneOf": [
+        { "$ref": "#/$defs/createStep" }, { "$ref": "#/$defs/updateStep" }, { "$ref": "#/$defs/trashStep" },
+        { "$ref": "#/$defs/openStep" }, { "$ref": "#/$defs/navigateStep" }
+      ]
+    },
+    "stepValues": {
+      "type": "object", "minProperties": 1, "maxProperties": 60,
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": { "$ref": "#/$defs/stepValue" },
+      "description": "Field key to value. A value is an expression, or null to clear the Field (update only)."
+    },
+    "stepValue": {
+      "type": ["object", "null"],
+      "if": { "type": "object" }, "then": { "$ref": "#/$defs/expr" }
+    },
+    "createStep": {
+      "type": "object", "additionalProperties": false, "required": ["create", "values"],
+      "properties": { "create": { "$ref": "#/$defs/key", "description": "Entity key." }, "values": { "$ref": "#/$defs/stepValues" } }
+    },
+    "updateStep": {
+      "type": "object", "additionalProperties": false, "required": ["update", "values"],
+      "properties": {
+        "update": { "$ref": "#/$defs/key", "description": "Entity key. Without `where` it must be the Action's own Entity and the step changes this Record." },
+        "where": { "$ref": "#/$defs/filter" },
+        "pick": { "enum": ["latest"], "description": "Only with `where`: act on one Record, the most recently created match, instead of all matches." },
+        "values": { "$ref": "#/$defs/stepValues" }
+      }
+    },
+    "trashStep": {
+      "type": "object", "additionalProperties": false, "required": ["trash"],
+      "properties": {
+        "trash": { "$ref": "#/$defs/key", "description": "Entity key. Without `where` it must be the Action's own Entity and the step moves this Record to Trash." },
+        "where": { "$ref": "#/$defs/filter" },
+        "pick": { "enum": ["latest"], "description": "Only with `where`: act on one Record, the most recently created match, instead of all matches." }
+      }
+    },
+    "openStep": {
+      "type": "object", "additionalProperties": false, "required": ["open"],
+      "properties": { "open": { "enum": ["form", "detail"], "description": "Opens this Record's form or detail." } }
+    },
+    "navigateStep": {
+      "type": "object", "additionalProperties": false, "required": ["navigate"],
+      "properties": { "navigate": { "$ref": "#/$defs/key", "description": "View key." } }
+    },
+
+    "blockCreate": {
+      "type": "object", "additionalProperties": false, "required": ["values"],
+      "properties": {
+        "primary": { "type": "boolean" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "values": { "type": "object", "propertyNames": { "$ref": "#/$defs/key" }, "additionalProperties": {
+          "oneOf": [
+            { "type": ["string", "number", "boolean"] },
+            { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+            { "type": "object", "additionalProperties": false, "required": ["var"], "properties": { "var": { "type": "string", "pattern": "^(view|app)\\.[a-z][a-z0-9_]{0,39}$" } } }
+          ]
+        } }
+      }
+    },
+
+    "emphasisValue": { "enum": ["neutral", "emphasised", "success", "warning", "danger", "subdued"] },
+    "emphasisRules": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["when", "use"],
+        "properties": { "when": { "$ref": "#/$defs/expr" }, "use": { "$ref": "#/$defs/emphasisValue" }, "label": { "type": "string", "minLength": 1, "maxLength": 80 } }
+      }
+    },
+    "emphasis": {
+      "description": "A fixed value, or rules checked in order; the first rule whose `when` is true wins, otherwise neutral.",
+      "oneOf": [{ "$ref": "#/$defs/emphasisValue" }, { "$ref": "#/$defs/emphasisRules" }]
+    },
+
+    "controlBase": {
+      "type": "object", "required": ["control"],
+      "properties": {
+        "control": { "type": "string" },
+        "label": { "$ref": "#/$defs/label", "description": "Accessible name. Falls back to the Action label plus the Record title." },
+        "visibleWhen": { "$ref": "#/$defs/expr" },
+        "emphasis": { "$ref": "#/$defs/emphasis" }
+      }
+    },
+    "checkProps": {
+      "type": "object", "$ref": "#/$defs/controlBase",
+      "properties": {
+        "control": { "const": "check" },
+        "state": { "$ref": "#/$defs/expr", "description": "Boolean expression. Give either state (with on) or field." },
+        "field": { "$ref": "#/$defs/key", "description": "Shorthand: a yes/no Field the Control reads and writes. No Actions." },
+        "on": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": { "check": { "$ref": "#/$defs/key" }, "uncheck": { "$ref": "#/$defs/key" } }
+        }
+      }
+    },
+    "switchProps": {
+      "type": "object", "$ref": "#/$defs/controlBase",
+      "properties": {
+        "control": { "const": "switch" },
+        "state": { "$ref": "#/$defs/expr" },
+        "field": { "$ref": "#/$defs/key" },
+        "on": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": { "on": { "$ref": "#/$defs/key" }, "off": { "$ref": "#/$defs/key" } }
+        }
+      }
+    },
+    "counterProps": {
+      "type": "object", "$ref": "#/$defs/controlBase",
+      "properties": {
+        "control": { "const": "counter" },
+        "state": { "$ref": "#/$defs/expr", "description": "Numeric expression. Give either state (with on) or field." },
+        "field": { "$ref": "#/$defs/key", "description": "Shorthand: a number Field the Control reads and changes by 1." },
+        "target": { "$ref": "#/$defs/expr" },
+        "on": {
+          "type": "object", "additionalProperties": false, "required": ["increment"],
+          "properties": { "increment": { "$ref": "#/$defs/key" }, "decrement": { "$ref": "#/$defs/key" } }
+        }
+      }
+    },
+    "ratingProps": {
+      "type": "object", "$ref": "#/$defs/controlBase", "required": ["field"],
+      "properties": { "control": { "const": "rating" }, "field": { "$ref": "#/$defs/key", "description": "Stored number Field with display: rating." } }
+    },
+    "buttonProps": {
+      "type": "object", "$ref": "#/$defs/controlBase",
+      "properties": {
+        "control": { "const": "button" },
+        "icon": { "$ref": "#/$defs/icon" },
+        "on": {
+          "type": "object", "additionalProperties": false, "required": ["press"],
+          "properties": { "press": { "$ref": "#/$defs/key" } }
+        }
+      },
+      "required": ["on"]
+    },
+    "progressProps": {
+      "type": "object", "$ref": "#/$defs/controlBase",
+      "properties": {
+        "control": { "const": "progress" },
+        "state": { "$ref": "#/$defs/expr" },
+        "target": { "$ref": "#/$defs/expr" },
+        "shape": { "enum": ["bar", "ring"], "default": "bar" }
+      },
+      "required": ["state", "target"]
+    },
+    "checkControl": { "type": "object", "$ref": "#/$defs/checkProps", "unevaluatedProperties": false },
+    "switchControl": { "type": "object", "$ref": "#/$defs/switchProps", "unevaluatedProperties": false },
+    "counterControl": { "type": "object", "$ref": "#/$defs/counterProps", "unevaluatedProperties": false },
+    "ratingControl": { "type": "object", "$ref": "#/$defs/ratingProps", "unevaluatedProperties": false },
+    "buttonControl": { "type": "object", "$ref": "#/$defs/buttonProps", "unevaluatedProperties": false },
+    "progressControl": { "type": "object", "$ref": "#/$defs/progressProps", "unevaluatedProperties": false },
+    "rowPart": {
+      "description": "One per-row part of a data Block: a Field (key or Field reference) or a Control.",
+      "oneOf": [
+        { "$ref": "#/$defs/key" }, { "$ref": "#/$defs/fieldRefObject" },
+        { "$ref": "#/$defs/checkControl" }, { "$ref": "#/$defs/switchControl" }, { "$ref": "#/$defs/counterControl" }, { "$ref": "#/$defs/ratingControl" },
+        { "$ref": "#/$defs/buttonControl" }, { "$ref": "#/$defs/progressControl" }
+      ]
+    },
+
+    "view": {
+      "type": "object", "additionalProperties": false, "required": ["key", "label", "blocks"],
+      "description": "One screen and one navigation destination, always composed of Blocks.",
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/label" },
+        "variables": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/variable" } },
+        "blocks": { "type": "array", "minItems": 1, "maxItems": 24, "items": { "$ref": "#/$defs/block" } }
+      }
+    },
+    "variableBase": {
+      "type": "object", "required": ["name", "type"],
+      "properties": { "name": { "$ref": "#/$defs/key" }, "label": { "$ref": "#/$defs/label" }, "type": { "type": "string" } }
+    },
+    "variable": {
+      "type": "object", "required": ["type"],
+      "properties": { "type": { "enum": ["day", "period", "person", "option", "record", "text"] } },
+      "oneOf": [
+        { "$ref": "#/$defs/dayVariable" }, { "$ref": "#/$defs/periodVariable" }, { "$ref": "#/$defs/personVariable" },
+        { "$ref": "#/$defs/optionVariable" }, { "$ref": "#/$defs/recordVariable" }, { "$ref": "#/$defs/textVariable" }
+      ]
+    },
+    "dayBound": { "enum": ["today", "yesterday", "tomorrow", "thisWeek", "lastWeek", "nextWeek", "thisMonth", "lastMonth", "thisYear", "next7Days", "last7Days", "last30Days"] },
+    "dayVariable": {
+      "type": "object", "$ref": "#/$defs/variableBase", "unevaluatedProperties": false,
+      "description": "One day. Selector: a strip of recent days, or a date picker.",
+      "properties": {
+        "type": { "const": "day" },
+        "default": { "enum": ["today", "yesterday", "tomorrow"], "default": "today" },
+        "selector": { "enum": ["strip", "picker"], "default": "strip" },
+        "min": { "$ref": "#/$defs/dayBound", "description": "Earliest selectable day: the first day of this relative date." },
+        "max": { "$ref": "#/$defs/dayBound", "description": "Latest selectable day: the last day of this relative date." }
+      }
+    },
+    "periodVariable": {
+      "type": "object", "$ref": "#/$defs/variableBase", "unevaluatedProperties": false,
+      "description": "One week, month or year, starting at the current one. Selector: a previous/next stepper. Its value is a range, usable only as a filter value.",
+      "properties": { "type": { "const": "period" }, "unit": { "enum": ["week", "month", "year"] } },
+      "required": ["unit"]
+    },
+    "personVariable": {
+      "type": "object", "$ref": "#/$defs/variableBase", "unevaluatedProperties": false,
+      "description": "One App Member, starting at the current person. Selector: a member picker.",
+      "properties": { "type": { "const": "person" } }
+    },
+    "optionVariable": {
+      "type": "object", "$ref": "#/$defs/variableBase", "unevaluatedProperties": false,
+      "description": "One option of a choice Field, or none. Selector: chips.",
+      "properties": { "type": { "const": "option" }, "entity": { "$ref": "#/$defs/key" }, "field": { "$ref": "#/$defs/key" },
+        "orEmpty": { "type": "boolean", "description": "true: while an option is chosen, an `eq` condition on this variable also matches Records whose Field is empty (an item for any store, with the Lidl chip chosen)." } },
+      "required": ["entity", "field"]
+    },
+    "recordVariable": {
+      "type": "object", "$ref": "#/$defs/variableBase", "unevaluatedProperties": false,
+      "description": "One Record of an Entity, or none. Set by selecting a row in a data Block of this View that names it in `select`.",
+      "properties": { "type": { "const": "record" }, "entity": { "$ref": "#/$defs/key" }, "selectFirst": { "type": "boolean" } },
+      "required": ["entity"]
+    },
+    "textVariable": {
+      "type": "object", "$ref": "#/$defs/variableBase", "unevaluatedProperties": false,
+      "description": "Search text. Selector: a search box.",
+      "properties": { "type": { "const": "text" } }
+    },
+
+    "blockBase": {
+      "type": "object", "required": ["type"],
+      "properties": {
+        "type": { "type": "string" },
+        "width": { "enum": ["full", "half", "third"], "default": "full" },
+        "visibleWhen": { "$ref": "#/$defs/expr" },
+        "emphasis": { "$ref": "#/$defs/emphasis" }
+      }
+    },
+    "swipeItem": {
+      "type": "object", "additionalProperties": false, "required": ["action"],
+      "properties": {
+        "action": { "$ref": "#/$defs/key" },
+        "icon": { "$ref": "#/$defs/icon", "description": "A name from the existing platform icon catalog." },
+        "label": { "$ref": "#/$defs/label", "description": "Defaults to the Action label." },
+        "tone": { "enum": ["neutral", "success", "warning", "danger"], "default": "neutral" },
+        "full": { "type": "boolean", "default": false, "description": "Only item 0 may run on full swipe; Actions containing trash always require a tap." }
+      }
+    },
+    "swipeSide": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/swipeItem" } },
+    "swipe": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "start": { "$ref": "#/$defs/swipeSide" }, "end": { "$ref": "#/$defs/swipeSide" } },
+      "description": "Logical edges, mirrored in RTL. Swipe toward end reveals start, and toward start reveals end. Items are ordered edge inward."
+    },
+    "dataBlockBase": {
+      "type": "object", "$ref": "#/$defs/blockBase", "required": ["entity"],
+      "properties": {
+        "entity": { "$ref": "#/$defs/key" },
+        "label": { "$ref": "#/$defs/label" },
+        "filter": { "$ref": "#/$defs/filter" },
+        "sort": { "$ref": "#/$defs/sort" },
+        "fields": { "type": "array", "minItems": 1, "maxItems": 30, "items": { "$ref": "#/$defs/fieldRef" }, "description": "The Fields shown for each Record. Omit to let the Runtime choose." },
+        "leading": { "$ref": "#/$defs/rowPart" },
+        "supporting": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/rowPart" } },
+        "trailing": { "$ref": "#/$defs/rowPart" },
+        "overdue": { "$ref": "#/$defs/key", "description": "A date Field whose past relative dates say how many days late." },
+        "dates": { "enum": ["relative", "absolute"], "default": "relative" },
+        "rowEmphasis": { "$ref": "#/$defs/emphasis", "description": "Emphasis of the whole row, evaluated per Record." },
+        "create": { "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/blockCreate" }], "default": false },
+        "quickAdd": { "type": "boolean", "default": false, "description": "Offers a one-line add that fills the title Field." },
+        "select": { "$ref": "#/$defs/key", "description": "Name of a record View Variable that selecting a row sets." }
+      }
+    },
+    "refine": { "type": "boolean", "default": false, "description": "true shows the person a \"Filter and sort\" control for this Block. What they choose is theirs alone and is never stored in the App Spec." },
+    "block": {
+      "type": "object", "required": ["type"],
+      "properties": { "type": { "enum": ["list", "cards", "table", "board", "calendar", "heading", "text", "section", "control", "metric", "chart", "heatmap"] } },
+      "oneOf": [
+        { "$ref": "#/$defs/listBlock" }, { "$ref": "#/$defs/cardsBlock" }, { "$ref": "#/$defs/tableBlock" },
+        { "$ref": "#/$defs/boardBlock" }, { "$ref": "#/$defs/calendarBlock" },
+        { "$ref": "#/$defs/headingBlock" }, { "$ref": "#/$defs/textBlock" }, { "$ref": "#/$defs/sectionBlock" },
+        { "$ref": "#/$defs/checkControlBlock" }, { "$ref": "#/$defs/switchControlBlock" }, { "$ref": "#/$defs/counterControlBlock" }, { "$ref": "#/$defs/ratingControlBlock" },
+        { "$ref": "#/$defs/buttonControlBlock" }, { "$ref": "#/$defs/progressControlBlock" },
+        { "$ref": "#/$defs/metricBlock" }, { "$ref": "#/$defs/chartBlock" }, { "$ref": "#/$defs/heatmapBlock" }
+      ]
+    },
+    "leafBlock": {
+      "type": "object", "required": ["type"],
+      "properties": { "type": { "enum": ["list", "cards", "table", "board", "calendar", "heading", "text", "control", "metric", "chart", "heatmap"] } },
+      "oneOf": [
+        { "$ref": "#/$defs/listBlock" }, { "$ref": "#/$defs/cardsBlock" }, { "$ref": "#/$defs/tableBlock" },
+        { "$ref": "#/$defs/boardBlock" }, { "$ref": "#/$defs/calendarBlock" },
+        { "$ref": "#/$defs/headingBlock" }, { "$ref": "#/$defs/textBlock" },
+        { "$ref": "#/$defs/checkControlBlock" }, { "$ref": "#/$defs/switchControlBlock" }, { "$ref": "#/$defs/counterControlBlock" }, { "$ref": "#/$defs/ratingControlBlock" },
+        { "$ref": "#/$defs/buttonControlBlock" }, { "$ref": "#/$defs/progressControlBlock" },
+        { "$ref": "#/$defs/metricBlock" }, { "$ref": "#/$defs/chartBlock" }, { "$ref": "#/$defs/heatmapBlock" }
+      ]
+    },
+    "listBlock": { "type": "object", "$ref": "#/$defs/dataBlockBase", "unevaluatedProperties": false, "properties": { "type": { "const": "list" }, "swipe": { "$ref": "#/$defs/swipe" }, "refine": { "$ref": "#/$defs/refine" } } },
+    "cardsBlock": { "type": "object", "$ref": "#/$defs/dataBlockBase", "unevaluatedProperties": false, "properties": { "type": { "const": "cards" }, "refine": { "$ref": "#/$defs/refine" } } },
+    "tableBlock": {
+      "type": "object", "$ref": "#/$defs/dataBlockBase", "unevaluatedProperties": false,
+      "properties": {
+        "type": { "const": "table" }, "refine": { "$ref": "#/$defs/refine" },
+        "totals": {
+          "type": "object", "minProperties": 1, "maxProperties": 30,
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "enum": ["sum", "avg", "min", "max", "count"] },
+          "description": "Full-query totals by displayed numeric Field key, including Computed and Rollup results. count counts nonempty values; Rollups use the 500-candidate bound."
+        }
+      }
+    },
+    "boardBlock": {
+      "type": "object", "$ref": "#/$defs/dataBlockBase", "unevaluatedProperties": false,
+      "description": "Records grouped into columns by a choice Field. Dragging a card writes that Field.",
+      "properties": { "type": { "const": "board" }, "groupBy": { "$ref": "#/$defs/key", "description": "A choice Field." }, "sum": { "$ref": "#/$defs/key", "description": "Optional stored numeric Field to total per column." } },
+      "required": ["groupBy"]
+    },
+    "calendarBlock": {
+      "type": "object", "$ref": "#/$defs/dataBlockBase", "unevaluatedProperties": false,
+      "properties": { "type": { "const": "calendar" }, "swipe": { "$ref": "#/$defs/swipe" }, "mode": { "enum": ["day", "agenda"], "default": "day" }, "agendaDays": { "type": "integer", "minimum": 1, "maximum": 90, "default": 14 }, "dateField": { "$ref": "#/$defs/key", "description": "A date or dateTime Field." }, "day": { "$ref": "#/$defs/key", "description": "Name of a day View Variable of this View: the day the calendar shows is that variable, kept in the URL and readable by the other Blocks, Controls and Actions of the View. The calendar shows the selector; the View does not show it again. Omit it to keep the day in the person's tab only." } },
+      "required": ["dateField"]
+    },
+    "headingBlock": {
+      "type": "object", "$ref": "#/$defs/blockBase", "unevaluatedProperties": false,
+      "properties": { "type": { "const": "heading" }, "text": { "$ref": "#/$defs/label" } },
+      "required": ["text"]
+    },
+    "textBlock": {
+      "type": "object", "$ref": "#/$defs/blockBase", "unevaluatedProperties": false,
+      "description": "Plain text. Never interpreted as markup.",
+      "properties": { "type": { "const": "text" }, "text": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+      "required": ["text"]
+    },
+    "sectionBlock": {
+      "type": "object", "$ref": "#/$defs/blockBase", "unevaluatedProperties": false,
+      "description": "Groups Blocks under a title. A section cannot contain another section.",
+      "properties": {
+        "type": { "const": "section" },
+        "label": { "$ref": "#/$defs/label" },
+        "blocks": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/leafBlock" } }
+      },
+      "required": ["label", "blocks"]
+    },
+    "controlBlockBase": {
+      "type": "object", "required": ["type", "entity"],
+      "properties": {
+        "type": { "const": "control" },
+        "width": { "enum": ["full", "half", "third"], "default": "full" },
+        "entity": { "$ref": "#/$defs/key", "description": "The Entity whose Actions and Fields the Control uses." },
+        "record": { "$ref": "#/$defs/key", "description": "Name of a record View Variable: the Control works on the selected Record. Omit for a Control with no Record." }
+      }
+    },
+    "checkControlBlock": { "type": "object", "allOf": [{ "$ref": "#/$defs/controlBlockBase" }, { "$ref": "#/$defs/checkProps" }], "unevaluatedProperties": false },
+    "switchControlBlock": { "type": "object", "allOf": [{ "$ref": "#/$defs/controlBlockBase" }, { "$ref": "#/$defs/switchProps" }], "unevaluatedProperties": false },
+    "counterControlBlock": { "type": "object", "allOf": [{ "$ref": "#/$defs/controlBlockBase" }, { "$ref": "#/$defs/counterProps" }], "unevaluatedProperties": false },
+    "ratingControlBlock": { "type": "object", "allOf": [{ "$ref": "#/$defs/controlBlockBase" }, { "$ref": "#/$defs/ratingProps" }], "unevaluatedProperties": false },
+    "buttonControlBlock": { "type": "object", "allOf": [{ "$ref": "#/$defs/controlBlockBase" }, { "$ref": "#/$defs/buttonProps" }], "unevaluatedProperties": false },
+    "progressControlBlock": { "type": "object", "allOf": [{ "$ref": "#/$defs/controlBlockBase" }, { "$ref": "#/$defs/progressProps" }], "unevaluatedProperties": false },
+    "queryAggregate": {
+      "type": "object", "additionalProperties": false, "required": ["agg"],
+      "description": "One aggregate over the Block's Records.",
+      "properties": {
+        "agg": { "enum": ["count", "sum", "avg", "min", "max"] },
+        "field": { "$ref": "#/$defs/key", "description": "Required except for count." }
+      }
+    },
+    "metricBlock": {
+      "type": "object", "$ref": "#/$defs/blockBase", "unevaluatedProperties": false,
+      "description": "One number from an aggregate over the Records of an Entity, with an optional comparison.",
+      "properties": {
+        "type": { "const": "metric" },
+        "label": { "$ref": "#/$defs/label" },
+        "entity": { "$ref": "#/$defs/key" },
+        "filter": { "$ref": "#/$defs/filter" },
+        "value": { "$ref": "#/$defs/queryAggregate" },
+        "compare": {
+          "type": "object", "additionalProperties": false, "required": ["label", "filter"],
+          "description": "The same aggregate under another filter, shown as the reference value.",
+          "properties": { "label": { "$ref": "#/$defs/label" }, "filter": { "$ref": "#/$defs/filter" } }
+        }
+      },
+      "required": ["label", "entity", "value"]
+    },
+    "chartBlock": {
+      "type": "object", "$ref": "#/$defs/blockBase", "unevaluatedProperties": false,
+      "description": "A bar, line or pie chart from a grouped aggregate over the Records of an Entity.",
+      "properties": {
+        "type": { "const": "chart" },
+        "chart": { "enum": ["bar", "line", "pie"] },
+        "label": { "$ref": "#/$defs/label" },
+        "entity": { "$ref": "#/$defs/key" },
+        "filter": { "$ref": "#/$defs/filter" },
+        "value": { "$ref": "#/$defs/queryAggregate" },
+        "groupBy": {
+          "type": "object", "additionalProperties": false, "required": ["field"],
+          "properties": {
+            "field": { "$ref": "#/$defs/key" },
+            "bucket": { "enum": ["day", "week", "month", "year"], "description": "Required for date and dateTime Fields, not allowed otherwise." }
+          }
+        }
+      },
+      "required": ["chart", "entity", "value", "groupBy"]
+    },
+    "heatmapBlock": {
+      "type": "object", "$ref": "#/$defs/blockBase", "unevaluatedProperties": false,
+      "description": "A count of Records per day over the last `weeks` weeks, ending with the current week.",
+      "properties": {
+        "type": { "const": "heatmap" },
+        "label": { "$ref": "#/$defs/label" },
+        "entity": { "$ref": "#/$defs/key" },
+        "filter": { "$ref": "#/$defs/filter" },
+        "dateField": { "$ref": "#/$defs/key", "description": "A date or dateTime Field." },
+        "weeks": { "type": "integer", "minimum": 4, "maximum": 53, "default": 26 }
+      },
+      "required": ["entity", "dateField"]
+    }
+  }
+}

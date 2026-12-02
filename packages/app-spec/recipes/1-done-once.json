@@ -1,0 +1,59 @@
+{
+  "recipe": "done-once",
+  "title": "Done once",
+  "whenToUse": "A thing is finished one time and stays finished: a shopping item, a to-do, a packing list entry. The state lives in a yes/no Field of the Record itself, so a check bound to that Field is enough and no Action is needed. Finished rows are subdued and sorted last instead of being hidden, so a tick can be taken back. Do not use it when the same thing is done again on another day; that is \"Tracked daily\".",
+  "spec": {
+    "dslVersion": "2",
+    "name": "Shopping List",
+    "description": "A shared list of things to buy",
+    "icon": "shopping-cart",
+    "accentColor": "green",
+    "entities": [
+      {
+        "key": "item",
+        "label": "Item",
+        "titleField": "name",
+        "allowPrivate": false,
+        "fields": [
+          { "key": "name", "label": "Name", "type": "text", "required": true, "maxLength": 200 },
+          { "key": "quantity", "label": "Quantity", "type": "number", "min": 0, "default": 1 },
+          { "key": "bought", "label": "Bought", "type": "boolean", "default": false }
+        ],
+        "form": { "fields": ["name", "quantity"] }
+      }
+    ],
+    "views": [
+      {
+        "key": "list",
+        "label": "List",
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "item",
+            "sort": [{ "field": "bought" }, { "field": "$createdAt" }],
+            "leading": { "control": "check", "field": "bought" },
+            "trailing": "quantity",
+            "rowEmphasis": [{ "when": { "field": "bought" }, "use": "subdued", "label": "Bought" }],
+            "create": { "values": { "bought": false } },
+            "quickAdd": true
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "Everyone in the household, on one shared list.", "by": "agent" },
+      "daily": { "text": "Add what is missing at home, then tick items off in the shop.", "by": "agent" },
+      "done": { "text": "An item is done when it is bought. A tick can be taken back.", "by": "agent" },
+      "numbers": { "text": "None.", "by": "agent" },
+      "sharing": { "text": "Everything is shared; nothing is private.", "by": "agent" },
+      "elsewhere": { "text": "On a phone, in the shop and at home.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Add an item to buy", "view": "list", "create": "item" },
+      { "text": "Tick an item off when it is in the basket", "view": "list", "field": "bought" }
+    ]
+  }
+}

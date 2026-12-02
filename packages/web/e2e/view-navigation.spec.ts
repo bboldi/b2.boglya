@@ -1,0 +1,103 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test, expect, signIn } from './phase-c-fixture.ts';
+import type { AppSpec } from '@boglya/app-spec/types';
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+test('phone tabs switch Views, contain overflow, and reach Settings for an immediate device override', async ({ world, sample: { app }, context, page }) => {
+  test.setTimeout(90_000);
+  const current = await world.owner.json<{ seq: number; spec: AppSpec }>(`/api/apps/${app.appId}`);
+  current.spec.navigation = 'tabs';
+  current.spec.views![0]!.label = 'Shopping list for this week';
+  current.spec.views![1]!.label = 'All items and shopping history';
+  await world.owner.json(`/api/apps/${app.appId}`, 'PUT', { baseSeq: current.seq, spec: current.spec });
+  await signIn(context, world.owner);
+  await page.goto(`${world.url}/a/${app.slug}`);
+  const tabs = page.getByRole('navigation', { name: 'Views', exact: true });
+  await expect(tabs).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Shopping list for this week' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.view-tabs-frame')).toHaveAttribute('data-end', 'true');
+  const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await fits();
+  expect(await tabs.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+  for (const tab of await tabs.getByRole('link').all()) {
+    const box = await tab.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44); expect(box!.width).toBeGreaterThanOrEqual(44);
+  }
+  const clean = async () => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await clean();
+  await tabs.getByRole('link', { name: 'All items and shopping history' }).click();
+  await expect(page).toHaveURL(/\/v\/all_items$/);
+  await expect(tabs.getByRole('link', { name: 'All items and shopping history' })).toHaveAttribute('aria-current', 'page');
+  expect(await tabs.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await fits(); await clean();
+  // The active link is revealed on a direct load too, without moving the page sideways.
+  await page.reload();
+  await expect(tabs.getByRole('link', { name: 'All items and shopping history' })).toHaveAttribute('aria-current', 'page');
+  await expect.poll(() => tabs.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'App management' }).click();
+  const menu = page.getByRole('dialog', { name: 'App management' });
+  await expect(menu.getByRole('link', { name: 'Trash' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Sharing' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'All items and shopping history' })).toHaveCount(0);
+  await clean();
+  await menu.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'General', exact: true })).toBeVisible();
+  const choice = page.getByRole('combobox', { name: 'Navigation', exact: true });
+  await expect(choice).toHaveValue('');
+  await expect(choice.locator('option').first()).toHaveText('App default (Tabs)');
+  await page.evaluate(() => { document.documentElement.dataset.navigationTest = 'same-document'; });
+  await choice.selectOption('menu');
+  await expect(tabs).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Views', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-navigation-test', 'same-document');
+  await page.reload();
+  await expect(choice).toHaveValue('menu');
+  await page.getByRole('button', { name: 'Views', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Views' }).getByRole('link', { name: 'Shopping list for this week' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await choice.selectOption('tabs');
+  await expect(tabs).toBeVisible();
+  await choice.selectOption('');
+  await expect(tabs).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('boglya-app-navigation'))).toBe('{}');
+  await fits(); await clean();
+  await page.screenshot({ path: test.info().outputPath('phone-navigation-settings.png'), fullPage: true });
+  // Both defaults retain the sidebar on a wide window.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator('.app-sidebar').getByRole('link', { name: 'Shopping list for this week' })).toBeVisible();
+  await expect(tabs).toBeHidden();
+  await choice.selectOption('menu');
+  await expect(page.locator('.app-sidebar').getByRole('link', { name: 'Shopping list for this week' })).toBeVisible();
+});
+
+test('tabs hide and return without shifting content, remain visible while focused, and stay above the FAB', async ({ world, sample: { app }, context, page }) => {
+  const current = await world.owner.json<{ seq: number; spec: AppSpec }>(`/api/apps/${app.appId}`);
+  await world.owner.json(`/api/apps/${app.appId}`, 'PUT', { baseSeq: current.seq, spec: { ...current.spec, navigation: 'tabs' } });
+  await world.owner.json(`/api/apps/${app.appId}/records`, 'POST', { entity: 'item', items: Array.from({ length: 25 }, (_, i) => ({ values: { name: `Item ${i}` } })) }, 201);
+  await signIn(context, world.owner);
+  await page.goto(`${world.url}/a/${app.slug}`);
+  const row = page.locator('.mobile-view-tabs'), tabs = page.getByRole('navigation', { name: 'Views', exact: true });
+  await expect(page.getByRole('link', { name: 'Milk', exact: true })).toBeVisible();
+  const position = () => page.locator('.app-content').evaluate(element => element.getBoundingClientRect().top + scrollY);
+  const initial = await position();
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await expect(row).toHaveAttribute('data-hidden', 'true');
+  await expect(tabs).toBeHidden();
+  expect(await position()).toBeCloseTo(initial, 1);
+  await page.evaluate(() => window.scrollTo(0, 190));
+  await expect(tabs).toBeVisible();
+  expect(await position()).toBeCloseTo(initial, 1);
+  const tab = tabs.getByRole('link', { name: 'List', exact: true });
+  await tab.focus();
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect(tabs).toBeVisible();
+  await expect(tab).toBeFocused();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const tabBox = await tabs.boundingBox(), headerBox = await page.locator('.app-bar').boundingBox(), fabBox = await page.locator('.fab').boundingBox();
+  expect(tabBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height);
+  expect(fabBox!.y).toBeGreaterThanOrEqual(tabBox!.y + tabBox!.height);
+  expect(await page.locator('.view-tabs-frame').evaluate(element => getComputedStyle(element).transitionDuration)).toBe('0s');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('phone-navigation-tabs.png') });
+});

@@ -1,0 +1,174 @@
+{
+  "workflow": "04-restore-open-view",
+  "outcome": "passed",
+  "steps": [
+    {
+      "name": "Open the Runtime and confirm live delivery",
+      "startedAt": "2026-11-25T00:31:42.378Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:42.848Z"
+    },
+    {
+      "name": "Agent adds Packing",
+      "startedAt": "2026-11-25T00:31:42.848Z",
+      "tool": "app_update_spec",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:42.862Z",
+      "serverCallId": "50c445bd-5a1d-4ea4-a3b3-857b06797f7a",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:42.867Z"
+    },
+    {
+      "name": "Packing appears in navigation",
+      "startedAt": "2026-11-25T00:31:42.867Z",
+      "after": "Agent adds Packing",
+      "convergenceMs": 85,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:42.948Z"
+    },
+    {
+      "name": "Person opens the View about to be removed",
+      "startedAt": "2026-11-25T00:31:42.948Z",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:43.361Z"
+    },
+    {
+      "name": "Agent restores the previous App Spec Version",
+      "startedAt": "2026-11-25T00:31:43.361Z",
+      "tool": "app_spec_restore",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:43.391Z",
+      "serverCallId": "6796b04f-1b84-4554-8e1a-004c4d1e43c0",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:43.403Z"
+    },
+    {
+      "name": "The Runtime removes Packing from navigation and shows “This page could not be found.” in the content area",
+      "startedAt": "2026-11-25T00:31:43.403Z",
+      "after": "Agent restores the previous App Spec Version",
+      "convergenceMs": 97,
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:43.489Z"
+    },
+    {
+      "name": "The person clicks List in navigation and sees Milk. Packing note and Mark packed are gone",
+      "startedAt": "2026-11-25T00:31:43.489Z",
+      "after": "Agent restores the previous App Spec Version",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:44.272Z"
+    },
+    {
+      "name": "Agent can still read Milk",
+      "startedAt": "2026-11-25T00:31:44.272Z",
+      "tool": "records_get",
+      "httpStatus": 200,
+      "responseAt": "2026-11-25T00:31:44.282Z",
+      "serverCallId": "9f43e9aa-e412-40cc-b9c8-0eda6ded2a8d",
+      "outcome": "passed",
+      "finishedAt": "2026-11-25T00:31:44.288Z"
+    }
+  ],
+  "mcpCalls": [
+    {
+      "requestId": "8f4fbd98-983a-48bd-a144-cd4a64216ba9",
+      "callId": "c5337d22-1ad7-4734-ab2a-f01388f97610",
+      "method": "tools/call",
+      "tool": "templates_list",
+      "startedAt": "2026-11-25T00:31:42.339Z",
+      "durationMs": 13.657680000000255,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "CUwUk8uegkEcUbbkejqBJTfnukgB3mt0",
+      "connectionId": "c_wrsctqoui9gtkxtq",
+      "mutations": []
+    },
+    {
+      "requestId": "3cda683c-4f42-4981-95d2-ac75872d3aad",
+      "callId": "021e8876-9bea-4b4c-880b-7296644ccb88",
+      "method": "tools/call",
+      "tool": "app_create",
+      "startedAt": "2026-11-25T00:31:42.356Z",
+      "durationMs": 9.810233000000153,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "CUwUk8uegkEcUbbkejqBJTfnukgB3mt0",
+      "connectionId": "c_wrsctqoui9gtkxtq",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_gutbwcqb2npf099p",
+          "seq": 1
+        },
+        {
+          "kind": "app_setting_event",
+          "appId": "a_gutbwcqb2npf099p",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "requestId": "ec5ebcf7-3964-443d-9a0d-070652ee8396",
+      "callId": "7e1bcc36-36bd-4320-b977-56536e9113ce",
+      "method": "tools/call",
+      "tool": "apps_describe",
+      "startedAt": "2026-11-25T00:31:42.369Z",
+      "durationMs": 7.599713999999949,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "CUwUk8uegkEcUbbkejqBJTfnukgB3mt0",
+      "connectionId": "c_wrsctqoui9gtkxtq",
+      "mutations": []
+    },
+    {
+      "requestId": "a4c91a0b-276f-47c9-b416-64687398f043",
+      "callId": "50c445bd-5a1d-4ea4-a3b3-857b06797f7a",
+      "method": "tools/call",
+      "tool": "app_update_spec",
+      "startedAt": "2026-11-25T00:31:42.849Z",
+      "durationMs": 10.581104000000778,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "CUwUk8uegkEcUbbkejqBJTfnukgB3mt0",
+      "connectionId": "c_wrsctqoui9gtkxtq",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_gutbwcqb2npf099p",
+          "seq": 2
+        }
+      ]
+    },
+    {
+      "requestId": "f7a03ac8-a829-4f61-9eea-6a4a38a455d4",
+      "callId": "6796b04f-1b84-4554-8e1a-004c4d1e43c0",
+      "method": "tools/call",
+      "tool": "app_spec_restore",
+      "startedAt": "2026-11-25T00:31:43.370Z",
+      "durationMs": 18.362787000000026,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "CUwUk8uegkEcUbbkejqBJTfnukgB3mt0",
+      "connectionId": "c_wrsctqoui9gtkxtq",
+      "mutations": [
+        {
+          "kind": "app_spec_version",
+          "appId": "a_gutbwcqb2npf099p",
+          "seq": 3
+        }
+      ]
+    },
+    {
+      "requestId": "a979a255-0b68-4913-b4b1-079f3f524511",
+      "callId": "9f43e9aa-e412-40cc-b9c8-0eda6ded2a8d",
+      "method": "tools/call",
+      "tool": "records_get",
+      "startedAt": "2026-11-25T00:31:44.274Z",
+      "durationMs": 7.278379999999743,
+      "outcome": "ok",
+      "errorCode": null,
+      "personId": "CUwUk8uegkEcUbbkejqBJTfnukgB3mt0",
+      "connectionId": "c_wrsctqoui9gtkxtq",
+      "mutations": []
+    }
+  ]
+}

@@ -1,0 +1,578 @@
+{
+ "spec": {
+  "dslVersion": "2",
+  "name": "Trip Planner",
+  "description": "Itinerary, packing and shared costs for our trips",
+  "icon": "map-pin",
+  "accentColor": "teal",
+  "entities": [
+   {
+    "key": "trip",
+    "label": "Trip",
+    "titleField": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Trip",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "start",
+      "label": "From",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "end",
+      "label": "To",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "cost",
+      "label": "Spent",
+      "type": "rollup",
+      "resultType": "decimal",
+      "scale": 2,
+      "expression": {
+       "agg": "sum",
+       "from": "expense",
+       "via": "trip",
+       "field": "amount"
+      }
+     },
+     {
+      "key": "unpacked",
+      "label": "Still to pack",
+      "type": "rollup",
+      "resultType": "number",
+      "expression": {
+       "agg": "count",
+       "from": "pack",
+       "via": "trip",
+       "where": {
+        "field": "packed",
+        "op": "eq",
+        "value": false
+       }
+      }
+     },
+     {
+      "key": "days",
+      "label": "Days",
+      "type": "computed",
+      "resultType": "number",
+      "integer": true,
+      "unit": "days",
+      "expression": {
+       "fn": "add",
+       "args": [
+        {
+         "fn": "daysBetween",
+         "args": [
+          {
+           "field": "start"
+          },
+          {
+           "field": "end"
+          }
+         ]
+        },
+        {
+         "value": 1
+        }
+       ]
+      }
+     }
+    ],
+    "allowPrivate": false,
+    "assert": [
+     {
+      "when": {
+       "fn": "gte",
+       "args": [
+        {
+         "field": "end"
+        },
+        {
+         "field": "start"
+        }
+       ]
+      },
+      "message": "To must be on or after From."
+     }
+    ]
+   },
+   {
+    "key": "plan",
+    "label": "Plan",
+    "titleField": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "What",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "trip",
+      "label": "Trip",
+      "type": "relation",
+      "target": "trip",
+      "required": true
+     },
+     {
+      "key": "at",
+      "label": "When",
+      "type": "dateTime",
+      "required": true,
+      "remind": {
+       "before": "PT2H"
+      }
+     },
+     {
+      "key": "kind",
+      "label": "Kind",
+      "type": "choice",
+      "options": [
+       {
+        "key": "travel",
+        "label": "Travel",
+        "color": "blue"
+       },
+       {
+        "key": "stay",
+        "label": "Stay",
+        "color": "purple"
+       },
+       {
+        "key": "sight",
+        "label": "Sight",
+        "color": "green"
+       },
+       {
+        "key": "food",
+        "label": "Food",
+        "color": "orange"
+       }
+      ]
+     },
+     {
+      "key": "place",
+      "label": "Where",
+      "type": "text"
+     },
+     {
+      "key": "booked",
+      "label": "Booked",
+      "type": "boolean",
+      "default": false
+     }
+    ],
+    "allowPrivate": false
+   },
+   {
+    "key": "pack",
+    "label": "Packing item",
+    "titleField": "item",
+    "allowPrivate": true,
+    "fields": [
+     {
+      "key": "item",
+      "label": "Item",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "trip",
+      "label": "Trip",
+      "type": "relation",
+      "target": "trip",
+      "required": true
+     },
+     {
+      "key": "who",
+      "label": "Who",
+      "type": "person",
+      "defaultCurrentPerson": true
+     },
+     {
+      "key": "packed",
+      "label": "Packed",
+      "type": "boolean",
+      "default": false
+     }
+    ]
+   },
+   {
+    "key": "expense",
+    "label": "Expense",
+    "titleField": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "What",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "trip",
+      "label": "Trip",
+      "type": "relation",
+      "target": "trip",
+      "required": true
+     },
+     {
+      "key": "amount",
+      "label": "Amount",
+      "type": "decimal",
+      "scale": 2,
+      "min": "0",
+      "currency": "EUR",
+      "required": true
+     },
+     {
+      "key": "paid_by",
+      "label": "Paid by",
+      "type": "person",
+      "defaultCurrentPerson": true
+     },
+     {
+      "key": "day",
+      "label": "Day",
+      "type": "date",
+      "defaultToday": true
+     }
+    ],
+    "allowPrivate": false
+   }
+  ],
+  "views": [
+   {
+    "key": "itinerary",
+    "label": "Itinerary",
+    "variables": [
+     {
+      "name": "day",
+      "type": "day"
+     },
+     {
+      "name": "trip",
+      "type": "record",
+      "entity": "trip",
+      "selectFirst": true
+     }
+    ],
+    "blocks": [
+     {
+      "type": "calendar",
+      "entity": "plan",
+      "dateField": "at",
+      "day": "day",
+      "sort": [
+       {
+        "field": "at"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "field": "booked"
+      },
+      "supporting": [
+       "kind",
+       "place"
+      ],
+      "create": {
+       "values": {
+        "trip": {
+         "var": "view.trip"
+        }
+       },
+       "label": "Add plan"
+      },
+      "mode": "agenda",
+      "agendaDays": 14
+     },
+     {
+      "type": "cards",
+      "label": "Trips",
+      "entity": "trip",
+      "sort": [
+       {
+        "field": "start"
+       }
+      ],
+      "fields": [
+       "start",
+       "end",
+       "unpacked",
+       "days"
+      ],
+      "trailing": "cost",
+      "create": {
+       "values": {},
+       "primary": true
+      },
+      "select": "trip"
+     }
+    ]
+   },
+   {
+    "key": "packing",
+    "label": "Packing",
+    "variables": [
+     {
+      "name": "trip",
+      "type": "record",
+      "entity": "trip",
+      "selectFirst": true
+     },
+     {
+      "name": "who",
+      "type": "person"
+     }
+    ],
+    "blocks": [
+     {
+      "type": "list",
+      "entity": "trip",
+      "select": "trip",
+      "fields": [
+       "start",
+       "unpacked",
+       "days"
+      ],
+      "sort": [
+       {
+        "field": "start"
+       }
+      ]
+     },
+     {
+      "type": "list",
+      "entity": "pack",
+      "filter": {
+       "and": [
+        {
+         "field": "trip",
+         "op": "eq",
+         "value": {
+          "var": "view.trip"
+         }
+        },
+        {
+         "field": "who",
+         "op": "eq",
+         "value": {
+          "var": "view.who"
+         }
+        }
+       ]
+      },
+      "sort": [
+       {
+        "field": "packed"
+       },
+       {
+        "field": "item"
+       }
+      ],
+      "leading": {
+       "control": "check",
+       "field": "packed"
+      },
+      "rowEmphasis": [
+       {
+        "when": {
+         "field": "packed"
+        },
+        "use": "subdued"
+       }
+      ],
+      "create": {
+       "values": {
+        "trip": {
+         "var": "view.trip"
+        }
+       },
+       "label": "Add pack"
+      },
+      "quickAdd": true
+     }
+    ]
+   },
+   {
+    "key": "costs",
+    "label": "Costs",
+    "variables": [
+     {
+      "name": "trip",
+      "type": "record",
+      "entity": "trip",
+      "selectFirst": true
+     }
+    ],
+    "blocks": [
+     {
+      "type": "list",
+      "entity": "trip",
+      "select": "trip",
+      "trailing": "cost",
+      "sort": [
+       {
+        "field": "start"
+       }
+      ]
+     },
+     {
+      "type": "metric",
+      "width": "half",
+      "label": "Total",
+      "entity": "expense",
+      "filter": {
+       "field": "trip",
+       "op": "eq",
+       "value": {
+        "var": "view.trip"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "bar",
+      "width": "half",
+      "label": "Paid by",
+      "entity": "expense",
+      "filter": {
+       "field": "trip",
+       "op": "eq",
+       "value": {
+        "var": "view.trip"
+       }
+      },
+      "value": {
+       "agg": "sum",
+       "field": "amount"
+      },
+      "groupBy": {
+       "field": "paid_by"
+      }
+     },
+     {
+      "type": "list",
+      "entity": "expense",
+      "filter": {
+       "field": "trip",
+       "op": "eq",
+       "value": {
+        "var": "view.trip"
+       }
+      },
+      "sort": [
+       {
+        "field": "day",
+        "direction": "desc"
+       }
+      ],
+      "fields": [
+       "paid_by",
+       "day"
+      ],
+      "trailing": "amount",
+      "create": {
+       "values": {
+        "trip": {
+         "var": "view.trip"
+        }
+       },
+       "label": "Add expense"
+      }
+     }
+    ]
+   }
+  ],
+  "timezone": "Europe/Budapest"
+ },
+ "brief": {
+  "mode": "auto",
+  "answers": {
+   "people": {
+    "text": "Three friends who travel together twice a year.",
+    "by": "agent"
+   },
+   "daily": {
+    "text": "Before the trip, plan each day and book; pack your own list; during the trip write down who paid what.",
+    "by": "agent"
+   },
+   "done": {
+    "text": "A plan item is ticked when booked; a packing item when packed.",
+    "by": "agent"
+   },
+   "numbers": {
+    "text": "Per trip: what is still to pack, the total spent and how much each person paid.",
+    "by": "agent"
+   },
+   "sharing": {
+    "text": "Shared among the friends; a packing item can be private.",
+    "by": "agent"
+   },
+   "elsewhere": {
+    "text": "Phones on the road, a laptop for planning.",
+    "by": "agent"
+   }
+  },
+  "activities": [
+   {
+    "text": "Plan something for a day",
+    "view": "itinerary",
+    "create": "plan"
+   },
+   {
+    "text": "Tick a booking",
+    "view": "itinerary",
+    "field": "booked"
+   },
+   {
+    "text": "Add a trip",
+    "view": "itinerary",
+    "create": "trip"
+   },
+   {
+    "text": "Pack my list",
+    "view": "packing",
+    "field": "packed"
+   },
+   {
+    "text": "Add a packing item",
+    "view": "packing",
+    "create": "pack"
+   },
+   {
+    "text": "Write down an expense",
+    "view": "costs",
+    "create": "expense"
+   },
+   {
+    "text": "See who paid how much",
+    "view": "costs"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "private-option",
+    "answer": "Only a packing item can be private.",
+    "by": "agent"
+   },
+   {
+    "question": "tracked-per-person",
+    "answer": "shared",
+    "by": "agent"
+   }
+  ]
+ }
+}

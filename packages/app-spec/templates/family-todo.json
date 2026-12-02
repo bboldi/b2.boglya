@@ -1,0 +1,121 @@
+{
+  "key": "family-todo",
+  "spec": {
+    "dslVersion": "2",
+    "navigation": "tabs",
+    "name": "Family Todo",
+    "description": "Household tasks with a person and a due date",
+    "icon": "check-square",
+    "accentColor": "purple",
+    "entities": [
+      {
+        "key": "task",
+        "label": "Task",
+        "titleField": "title",
+        "assigneeField": "assignee",
+        "allowPrivate": true,
+        "fields": [
+          { "key": "title", "label": "Title", "type": "text", "required": true, "maxLength": 200 },
+          { "key": "assignee", "label": "Assignee", "type": "person", "defaultCurrentPerson": true },
+          { "key": "due", "label": "Due", "type": "date", "remind": { "before": "P1D", "unless": { "field": "done", "op": "eq", "value": true } } },
+          { "key": "done", "label": "Done", "type": "boolean", "default": false },
+          { "key": "notes", "label": "Notes", "type": "longText" }
+        ],
+        "detail": { "fields": [
+          "title",
+          "assignee",
+          { "field": "due", "emphasis": [{ "when": { "fn": "and", "args": [
+            { "fn": "not", "args": [{ "field": "done" }] },
+            { "fn": "lt", "args": [{ "field": "due" }, { "var": "today" }] }
+          ] }, "use": "danger" }] },
+          "done",
+          "notes"
+        ] },
+        "form": { "fields": ["title", "assignee", "due", "notes"] }
+      }
+    ],
+    "views": [
+      {
+        "key": "mine",
+        "label": "My tasks",
+        "blocks": [
+          {
+            "type": "list",
+            "entity": "task",
+            "filter": { "and": [
+              { "field": "assignee", "op": "eq", "value": { "currentPerson": true } },
+              { "or": [
+                { "field": "done", "op": "eq", "value": false },
+                { "field": "$updatedAt", "op": "eq", "value": { "relative": "today" } }
+              ] }
+            ] },
+            "sort": [{ "field": "done" }, { "field": "due" }, { "field": "$createdAt" }],
+            "leading": { "control": "check", "field": "done" },
+            "supporting": ["due"],
+            "rowEmphasis": [
+              { "when": { "field": "done" }, "use": "subdued" },
+              { "when": { "fn": "lt", "args": [{ "field": "due" }, { "var": "today" }] }, "use": "danger" }
+            ],
+            "create": true,
+            "quickAdd": true
+          }
+        ]
+      },
+      {
+        "key": "day",
+        "label": "Day",
+        "blocks": [
+          {
+            "type": "calendar",
+            "entity": "task",
+            "dateField": "due",
+            "leading": { "control": "check", "field": "done" },
+            "supporting": ["assignee"],
+            "rowEmphasis": [
+              { "when": { "field": "done" }, "use": "subdued" },
+              { "when": { "fn": "lt", "args": [{ "field": "due" }, { "var": "today" }] }, "use": "danger" }
+            ],
+            "create": true
+          }
+        ]
+      },
+      {
+        "key": "all",
+        "label": "All tasks",
+        "blocks": [
+          {
+            "type": "table",
+            "refine": true,
+            "entity": "task",
+            "sort": [{ "field": "done" }, { "field": "due" }, { "field": "$createdAt" }],
+            "leading": { "control": "check", "field": "done" },
+            "fields": ["assignee", "due"],
+            "rowEmphasis": [
+              { "when": { "field": "done" }, "use": "subdued" },
+              { "when": { "fn": "lt", "args": [{ "field": "due" }, { "var": "today" }] }, "use": "danger" }
+            ],
+            "create": true
+          }
+        ]
+      }
+    ]
+  },
+  "brief": {
+    "mode": "auto",
+    "answers": {
+      "people": { "text": "A family or household. Everyone sees the shared tasks, and each task can have one person who does it.", "by": "agent" },
+      "daily": { "text": "Open My tasks, see what is due or overdue, tick what is finished, and add new tasks as they come up.", "by": "agent" },
+      "done": { "text": "A task is done when it is ticked. The tick can be taken back. A finished task stays in My tasks until the end of the day and in All tasks afterwards.", "by": "agent" },
+      "numbers": { "text": "None.", "by": "agent" },
+      "sharing": { "text": "Tasks are shared unless the person who adds one keeps it private.", "by": "agent" },
+      "elsewhere": { "text": "On a phone, a few times a day. All tasks is for a wider screen.", "by": "agent" }
+    },
+    "activities": [
+      { "text": "Tick a task of mine when it is finished", "view": "mine", "field": "done" },
+      { "text": "Add a task", "view": "mine", "create": "task" },
+      { "text": "See what is due on a day, and who does it", "view": "day" },
+      { "text": "Add a task for a day", "view": "day", "create": "task" },
+      { "text": "Look through every task, finished ones included", "view": "all" }
+    ]
+  }
+}
